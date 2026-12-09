@@ -346,6 +346,44 @@
   when: linux_uv_check.rc != 0
   tags: [linux, python]
 
+- name: Check rustup-managed cargo installation
+  # Checks the rustup path, not PATH: APT cargo is too old for mdv (needs Rust 1.92+).
+  ansible.builtin.stat:
+    path: "{{ ansible_facts.env.HOME }}/.cargo/bin/cargo"
+  register: linux_cargo_stat
+  tags: [linux, rust]
+
+- name: Download rustup installer when missing
+  ansible.builtin.get_url:
+    url: https://sh.rustup.rs
+    dest: /tmp/rustup-init.sh
+    mode: "0755"
+  when: not linux_cargo_stat.stat.exists
+  tags: [linux, rust]
+
+- name: Install Rust toolchain via rustup when missing
+  # --no-modify-path keeps the stowed ~/.zshrc untouched.
+  ansible.builtin.command: sh /tmp/rustup-init.sh -y --no-modify-path --profile minimal
+  when: not linux_cargo_stat.stat.exists
+  tags: [linux, rust]
+
+- name: Check mdv installation
+  # Runs the binary rather than `which`, so a wrong-architecture binary (upstream install.sh ships macOS only) is replaced.
+  ansible.builtin.command: mdv --version
+  register: linux_mdv_check
+  changed_when: false
+  failed_when: false
+  tags: [linux, rust]
+
+- name: Build and install mdv when missing
+  # No prebuilt Linux binary upstream; --root puts it in ~/.local/bin, already on PATH.
+  ansible.builtin.command: >-
+    {{ ansible_facts.env.HOME }}/.cargo/bin/cargo install
+    --git https://github.com/posaune0423/mdv.git --locked --force
+    --root {{ ansible_facts.env.HOME }}/.local
+  when: linux_mdv_check.rc != 0
+  tags: [linux, rust]
+
 - name: Check AWS CLI installation
   ansible.builtin.command: which aws
   register: aws_check

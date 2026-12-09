@@ -124,6 +124,7 @@ linux_cli_packages:
   - libdbd-pg-perl
   - pass
   - git-crypt
+  - age
   - sshpass
   - pyenv
   - python3
