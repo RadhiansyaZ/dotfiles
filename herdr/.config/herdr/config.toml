@@ -32,5 +32,6 @@ mouse_capture = true       # was: set -g mouse on (this is herdr's default anywa
 
 show_agent_labels_on_pane_borders = true
 agent_panel_sort = "spaces"
+status_indicators = "symbols"
 [ui.toast]
 delivery = "system"

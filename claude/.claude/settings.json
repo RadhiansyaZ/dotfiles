@@ -33,7 +33,7 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "sonnet",
+  "model": "opus",
   "hooks": {
     "PreToolUse": [
       {
@@ -61,14 +61,6 @@
     ],
     "SessionStart": [
       {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$HOME/.claude/hooks/context-mode-cache-heal.mjs\""
-          }
-        ]
-      },
-      {
         "matcher": "",
         "hooks": [
           {
@@ -78,7 +70,7 @@
         ]
       },
       {
-        "matcher": "*",
+        "matcher": "^(startup|resume|clear|compact|fork)$",
         "hooks": [
           {
             "type": "command",
@@ -98,11 +90,15 @@
     "caveman@caveman": true,
     "chrome-devtools-mcp@claude-plugins-official": false,
     "code-review@claude-plugins-official": true,
-    "context-mode@context-mode": true,
+    "context-mode@context-mode": false,
     "i-have-adhd@i-have-adhd": true,
     "mattpocock-skills@mattpocock": true,
     "skill-creator@claude-plugins-official": true,
-    "gitlab@claude-plugins-official": true
+    "gitlab@claude-plugins-official": true,
+    "typescript-lsp@claude-plugins-official": true,
+    "gopls-lsp@anthropic-plugin-directory": true,
+    "claude-md-management@anthropic-plugin-directory": true,
+    "pyright-lsp@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "caveman": {
@@ -136,9 +132,14 @@
       "effortLevel": "high"
     },
     "claude-opus-5-5": {
+      "effortLevel": "medium"
+    },
+    "claude-sonnet-5-5": {
       "effortLevel": "high"
     }
   },
+  "autoMemoryEnabled": false,
+  "skipWorkflowUsageWarning": true,
   "theme": "dark",
   "autoMode": {
     "environment": [
@@ -166,6 +167,5 @@
       "**Trusted repo**: The git repository the agent started in (its working directory, the current repository root) and its configured remote(s) — none configured, so pushes have no default destination. When the repo's public/private visibility is given, use it to scope what is OK to commit or push there: confidential material is fine in a private repo; in a public one, only that repo's own work is — and content ported, repointed, or first read from outside this session's repo is not its own work, whoever directed the port. Visibility scopes confidential material only: secrets and sensitive data (personal & entrusted) are never cleared into any repo by its visibility",
       "**Org-specific CLIs**: None configured (only pwd seen in this project's transcripts; agent-browser, pi, alembic seen in shell history but not org-specific)"
     ]
-  },
-  "skipWorkflowUsageWarning": true
+  }
 }
