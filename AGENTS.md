@@ -20,6 +20,7 @@ Preserve that separation: repository files are canonical; Pi and Zed settings ar
 - `ansible/playbook.yml` and `ansible/tasks/` — provisioner behavior and tags.
 - `setup.sh`, `setup.ps1`, `setup-wsl.ps1`, `setup-windows.ps1`, and `sync-win.ps1` — executable setup and synchronization contracts.
 - `docs/stow-packages.md` — Stow conflict resolution and package-scope rules for macOS and Linux.
+- `docs/claude-chat-preferences.md` – paste-ready claude.ai preferences derived from the global agent guidance.
 - `docs/bmad.md` – BMAD preview shared-skill installation, restoration, and per-project usage.
 - `docs/package_management/ideas.md` – package lifecycle proposal, structured catalogue options, and reproducibility trade-offs.
 - `docs/codemode-vs-context-mode.md` – Pi codemode, Claude Code plugin options, and what replacing context-mode would cover.
