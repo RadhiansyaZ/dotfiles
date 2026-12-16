@@ -62,6 +62,7 @@ but still links, synchronizes, and verifies configuration.
   & "\\wsl$\Debian\home\<user>\dotfiles\sync-win.ps1"
   ```
   Use `-SkipPi` or `-SkipZed` to synchronize only one application.
+- To reach Debian WSL terminals from Herdr on Android, follow the [Herdr Android setup guide](docs/herdr-android-windows-wsl.md).
 - To refresh the tracked Herdr app guide after updating and launching the Windows app, run from WSL:
   ```sh
   bash scripts/refresh-herdr-guide.sh '/mnt/c/Users/<Windows-user>/.config/herdr-app/AGENTS.md'
