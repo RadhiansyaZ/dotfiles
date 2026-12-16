@@ -19,6 +19,8 @@ Run [`./setup.sh`](../../setup.sh) as a normal user on macOS, Debian/Ubuntu, or 
 
 The Unix playbook supports Darwin and Debian-family Linux. It rejects other operating systems and non-Debian Linux before provisioning, including tagged runs. Setup dry-runs Stow, then probes `zsh`, `stow`, `herdr`, `nvim`, and `pyenv` with `--version`, and `tmux` with `-V`. These non-mutating probes also run in Ansible check mode; one final failure reports every missing command and each failed probe's diagnostic. Manually check with `command -v zsh stow tmux herdr nvim pyenv`. Native Windows setup installs Herdr through its official PowerShell installer and reports shell-tool availability; manually use `Get-Command starship, fzf, zoxide, git, nvim, eza, bat, psmux, glowm, herdr` from PowerShell. In WezTerm, run `glowm-wezterm <file.md>` against a file containing Mermaid and use `glowm --pdf <file.md>` as the fallback. The cross-platform, difference-first tooling inventory is [machine tooling comparison](machine-tooling.md).
 
+After updating and launching the Windows Herdr desktop app, follow the [manual guide refresh](synchronization.md#herdr-app-guide-snapshot) to update its snapshot from WSL.
+
 ## BMAD setup after provisioning
 
 Provisioning does not download BMAD skills. After deploying the `agents` package,

@@ -62,6 +62,11 @@ but still links, synchronizes, and verifies configuration.
   & "\\wsl$\Debian\home\<user>\dotfiles\sync-win.ps1"
   ```
   Use `-SkipPi` or `-SkipZed` to synchronize only one application.
+- To refresh the tracked Herdr app guide after updating and launching the Windows app, run from WSL:
+  ```sh
+  bash scripts/refresh-herdr-guide.sh '/mnt/c/Users/<Windows-user>/.config/herdr-app/AGENTS.md'
+  ```
+  Replace `<Windows-user>` with your Windows profile folder name. Review the snapshot before committing.
 - To import SSH keys from the Windows profile into WSL, run `./copy-ssh-from-windows.sh`.
   It copies keys and `known_hosts`, leaves `config` to Stow, and is safe to rerun.
 

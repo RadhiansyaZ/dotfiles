@@ -5,6 +5,9 @@ source_files:
   - windows/sync-pi-settings.ps1
   - windows/sync-zed-settings.ps1
   - copy-ssh-from-windows.sh
+  - scripts/refresh-herdr-guide.sh
+  - herdr-app/.config/herdr-app/AGENTS.md
+  - herdr-app/LICENSE
   - pi/.pi/agent/settings.json
   - pi/.pi/agent/extensions/pi-lens.json
   - zed/.config/zed/settings.json
@@ -21,9 +24,19 @@ configuration; merge wanted settings and move it aside to use the shared default
 
 ## Safety boundary
 
-Synchronization is one-way: repository files are canonical and are copied to Windows. Do not add Windows-to-WSL copying without an explicit conflict-resolution policy. Pi and Zed are copied rather than symlinked because the applications write their settings and UNC-backed symlinks are unsuitable.
+Pi and Zed settings flow one way, from the repository to Windows. They are copied rather than symlinked because the applications write their settings and UNC-backed symlinks are unsuitable. New Windows-to-WSL imports require an explicit conflict-resolution policy.
 
 Zed connections and project history can contain machine-local metadata, so they remain in Zed's local state and are excluded from canonical settings. The Zed sync replaces differing Windows settings from the repository copy. It backs up an existing destination once and does not overwrite an existing backup; it does not merge or automatically preserve later Windows-local edits.
+
+## Herdr app guide snapshot
+
+The Windows Herdr desktop app regenerates `%USERPROFILE%\.config\herdr-app\AGENTS.md` on startup. After updating, launch the app once and run from WSL:
+
+```sh
+bash scripts/refresh-herdr-guide.sh '/mnt/c/Users/<Windows-user>/.config/herdr-app/AGENTS.md'
+```
+
+The app's generated copy replaces the [repository snapshot](../../herdr-app/.config/herdr-app/AGENTS.md) when the text changes. The script normalizes Windows line endings and leaves an identical snapshot alone. Keep personal notes out of the snapshot. The script changes only the snapshot, leaves Windows files alone, and does not stage, commit, or push. Review the diff before committing. The [upstream license](../../herdr-app/LICENSE) is included alongside the Herdr app files.
 
 ## Guidance
 
