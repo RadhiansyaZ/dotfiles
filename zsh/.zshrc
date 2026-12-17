@@ -217,21 +217,32 @@ alias h='helm3'
 # Keep the Unix Pi launcher ahead of Windows npm shims inherited by WSL.
 [[ -x "$HOME/.pi/agent/bin/pi" ]] && export PATH="$HOME/.pi/agent/bin:$PATH"
 
-# Resume a Claude session that was interrupted in this Herdr app terminal.
-# Written by ~/.claude/hooks/herdr-app-resume.sh; one-shot, so a failed resume
-# does not loop.
-if [[ -o interactive && -n "$HC_TERMINAL_ID" && -z "$CLAUDECODE" ]]; then
-  _herdr_resume_file="${XDG_STATE_HOME:-$HOME/.local/state}/herdr-app-resume/$HC_TERMINAL_ID"
-  if [[ -f "$_herdr_resume_file" ]] && command -v jq >/dev/null 2>&1; then
+# Resume a Claude or Pi session that was interrupted in this Herdr app terminal.
+# Records come from ~/.claude/hooks/herdr-app-resume.sh and
+# ~/.pi/agent/extensions/herdr-app-resume.ts. One-shot: the record is deleted
+# first, so a failed resume does not loop.
+if [[ -o interactive && -n "$HC_TERMINAL_ID" && -z "$CLAUDECODE" ]] && command -v jq >/dev/null 2>&1; then
+  _herdr_resume_dir="${XDG_STATE_HOME:-$HOME/.local/state}/herdr-app-resume"
+  for _herdr_resume_agent in claude pi; do
+    if [[ $_herdr_resume_agent == claude ]]; then
+      _herdr_resume_file="$_herdr_resume_dir/$HC_TERMINAL_ID"
+    else
+      _herdr_resume_file="$_herdr_resume_dir/pi-$HC_TERMINAL_ID"
+    fi
+    [[ -f "$_herdr_resume_file" ]] || continue
     _herdr_resume_id=$(jq -r '.session_id // empty' "$_herdr_resume_file")
     _herdr_resume_cwd=$(jq -r '.cwd // empty' "$_herdr_resume_file")
-    _herdr_resume_log=$(jq -r '.transcript_path // empty' "$_herdr_resume_file")
+    _herdr_resume_log=$(jq -r '.transcript_path // .session_file // empty' "$_herdr_resume_file")
     rm -f "$_herdr_resume_file"
-    # A session with no messages has no transcript and cannot be resumed.
-    if [[ -n "$_herdr_resume_id" && -f "$_herdr_resume_log" ]]; then
-      [[ -d "$_herdr_resume_cwd" ]] && cd "$_herdr_resume_cwd"
+    # A session with no messages has no file yet and cannot be resumed.
+    [[ -n "$_herdr_resume_id" && -f "$_herdr_resume_log" ]] || continue
+    [[ -d "$_herdr_resume_cwd" ]] && cd "$_herdr_resume_cwd"
+    if [[ $_herdr_resume_agent == claude ]]; then
       claude --resume "$_herdr_resume_id"
+    else
+      pi --session "$_herdr_resume_log"
     fi
-  fi
-  unset _herdr_resume_file _herdr_resume_id _herdr_resume_cwd _herdr_resume_log
+    break
+  done
+  unset _herdr_resume_dir _herdr_resume_agent _herdr_resume_file _herdr_resume_id _herdr_resume_cwd _herdr_resume_log
 fi
