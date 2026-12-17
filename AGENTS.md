@@ -21,6 +21,7 @@ Preserve that separation: repository files are canonical; Pi and Zed settings ar
 - `setup.sh`, `setup.ps1`, `setup-wsl.ps1`, `setup-windows.ps1`, and `sync-win.ps1` — executable setup and synchronization contracts.
 - `docs/stow-packages.md` — Stow conflict resolution and package-scope rules for macOS and Linux.
 - `docs/herdr-android-windows-wsl.md` – connect Herdr on Android to Debian WSL through Windows Tailscale and troubleshoot SSH sign-in.
+- `docs/herdr-app-claude-resume.md` – per-pane Claude Code session resume after the Herdr app loses its terminals.
 - `docs/claude-chat-preferences.md` – paste-ready claude.ai preferences derived from the global agent guidance.
 - `docs/bmad.md` – BMAD preview shared-skill installation, restoration, and per-project usage.
 - `docs/package_management/ideas.md` – package lifecycle proposal, structured catalogue options, and reproducibility trade-offs.

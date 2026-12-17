@@ -216,3 +216,22 @@ alias h='helm3'
 
 # Keep the Unix Pi launcher ahead of Windows npm shims inherited by WSL.
 [[ -x "$HOME/.pi/agent/bin/pi" ]] && export PATH="$HOME/.pi/agent/bin:$PATH"
+
+# Resume a Claude session that was interrupted in this Herdr app terminal.
+# Written by ~/.claude/hooks/herdr-app-resume.sh; one-shot, so a failed resume
+# does not loop.
+if [[ -o interactive && -n "$HC_TERMINAL_ID" && -z "$CLAUDECODE" ]]; then
+  _herdr_resume_file="${XDG_STATE_HOME:-$HOME/.local/state}/herdr-app-resume/$HC_TERMINAL_ID"
+  if [[ -f "$_herdr_resume_file" ]] && command -v jq >/dev/null 2>&1; then
+    _herdr_resume_id=$(jq -r '.session_id // empty' "$_herdr_resume_file")
+    _herdr_resume_cwd=$(jq -r '.cwd // empty' "$_herdr_resume_file")
+    _herdr_resume_log=$(jq -r '.transcript_path // empty' "$_herdr_resume_file")
+    rm -f "$_herdr_resume_file"
+    # A session with no messages has no transcript and cannot be resumed.
+    if [[ -n "$_herdr_resume_id" && -f "$_herdr_resume_log" ]]; then
+      [[ -d "$_herdr_resume_cwd" ]] && cd "$_herdr_resume_cwd"
+      claude --resume "$_herdr_resume_id"
+    fi
+  fi
+  unset _herdr_resume_file _herdr_resume_id _herdr_resume_cwd _herdr_resume_log
+fi
