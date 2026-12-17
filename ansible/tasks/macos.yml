@@ -139,7 +139,8 @@
     export NVM_DIR="$HOME/.nvm"
     . "$(brew --prefix nvm)/nvm.sh"
     nvm use default >/dev/null
-    npm install -g {{ npm_packages | join(' ') }}
+    npm install -g --allow-scripts=agent-browser {{ (npm_packages + macos_npm_packages) | join(' ') }}
+    corepack enable
   args:
     executable: /bin/zsh
   register: macos_npm_global

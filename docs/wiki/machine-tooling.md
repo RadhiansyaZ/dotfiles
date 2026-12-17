@@ -12,7 +12,7 @@ source_files:
   - setup-windows.ps1
   - sync-win.ps1
   - docs/package_management/ideas.md
-last_reviewed: 2026-10-07
+last_reviewed: 2026-12-17
 ---
 # Machine tooling comparison
 
@@ -73,7 +73,7 @@ machine.
 | `pnpm`, `uv`, Python | Installed | Installed | Installed | macOS/Linux/WSL also install `pyenv`; native Windows uses winget Python. |
 | Neovim | Installed | Installed | Installed | Linux downloads the full latest release rather than APT Neovim. |
 | Zed | Configured only | Configured only | Installed and configured | Windows copies settings; Unix Stow deploys them. |
-| Pi and Codex | npm global packages installed | npm global packages installed | Configured only | Windows manifest has no Node runtime or global agent packages. |
+| Pi and Codex | npm global packages installed | Not provisioned | Configured only | Linux/WSL setup installs neither; Pi on Linux comes from its own installer outside this repository. Windows manifest has no Node runtime or global agent packages. |
 | OpenCode | Installed | Configured only | Not provisioned | Only macOS Brewfile installs OpenCode. |
 | WezTerm | Configured only | Configured only | Configured only | `glowm-wezterm` is an experimental inline-Mermaid wrapper. |
 | `glowm` + Chrome/Chromium | Installed | Installed | Installed | Mermaid rendering needs the browser; use `glowm-wezterm` in WezTerm. |
@@ -186,7 +186,7 @@ application separately on any machine where it is needed.
 | WezTerm | Configured only | Configured only | Configured only | Shared config is deployed by Stow on Unix and linked on Windows; setup does not install WezTerm. |
 | Zed | Configured only | Configured only | Installed + copied config | Zed is the preferred configured editor where available. |
 | Claude Code | Configured only | Configured only | Not provisioned | Credentials and local state are intentionally excluded. |
-| Pi | Configured; executable installed via npm | Configured; executable installed via npm | Configured only | Windows needs a separate Pi/Node installation. |
+| Pi | Configured; executable installed via npm | Configured only | Configured only | Windows needs a separate Pi/Node installation. |
 | OpenCode | Installed + configured | Configured only | Not provisioned | Only the macOS Brewfile installs it. |
 | PostgreSQL client settings | Configured only | Configured + client installed | Not provisioned | Credentials are not part of the tracked contract. |
 
@@ -205,8 +205,11 @@ application separately on any machine where it is needed.
 
 Shared Unix Go commands are `dlv`, `gcov2lcov`, `gofumpt`, `goimports`,
 `golangci-lint`, `goplay`, `gopls`, `gotests`, `impl`, `mockery`, `revive`, and
-`staticcheck`. Shared Unix npm globals are `@earendil-works/pi-coding-agent`,
-`@openai/codex`, `corepack`, and `tree-sitter-cli`.
+`staticcheck`. Shared Unix npm globals are `agent-browser`, `corepack`, `typescript`,
+and `typescript-language-server`. macOS also installs `@earendil-works/pi-coding-agent`,
+`@openai/codex`, and `tree-sitter-cli` through npm; Linux installs tree-sitter from a
+GitHub release instead. Node 25 and later no longer bundle Corepack, so it is installed
+explicitly and `corepack enable` creates the `pnpm` and `yarn` shims.
 Neither set is installed by the native Windows bootstrap.
 
 ### Shell, terminal, and editor behavior
@@ -338,7 +341,7 @@ to the registry package used by `npm install -g`.
 | Installer | Package sources |
 | --- | --- |
 | `go install` | [dlv](https://pkg.go.dev/github.com/go-delve/delve/cmd/dlv), [gcov2lcov](https://pkg.go.dev/github.com/jandelgado/gcov2lcov), [gofumpt](https://pkg.go.dev/mvdan.cc/gofumpt), [goimports](https://pkg.go.dev/golang.org/x/tools/cmd/goimports), [golangci-lint](https://pkg.go.dev/github.com/golangci/golangci-lint/v2/cmd/golangci-lint), [goplay](https://pkg.go.dev/github.com/haya14busa/goplay/cmd/goplay), [glowm](https://pkg.go.dev/github.com/atani/glowm/cmd/glowm), [gopls](https://pkg.go.dev/golang.org/x/tools/gopls), [gotests](https://pkg.go.dev/github.com/cweill/gotests/gotests), [impl](https://pkg.go.dev/github.com/josharian/impl), [mockery](https://pkg.go.dev/github.com/vektra/mockery/v2), [revive](https://pkg.go.dev/github.com/mgechev/revive), [staticcheck](https://pkg.go.dev/honnef.co/go/tools/cmd/staticcheck) |
-| `npm install -g` | [Pi coding agent](https://www.npmjs.com/package/@earendil-works/pi-coding-agent), [Codex](https://www.npmjs.com/package/@openai/codex), [Corepack](https://www.npmjs.com/package/corepack), [tree-sitter CLI](https://www.npmjs.com/package/tree-sitter-cli) |
+| `npm install -g` | [agent-browser](https://www.npmjs.com/package/agent-browser), [Corepack](https://www.npmjs.com/package/corepack), [TypeScript](https://www.npmjs.com/package/typescript), [typescript-language-server](https://www.npmjs.com/package/typescript-language-server); macOS only: [Pi coding agent](https://www.npmjs.com/package/@earendil-works/pi-coding-agent), [Codex](https://www.npmjs.com/package/@openai/codex), [tree-sitter CLI](https://www.npmjs.com/package/tree-sitter-cli) |
 
 ### Native Windows: Winget manifest packages
 

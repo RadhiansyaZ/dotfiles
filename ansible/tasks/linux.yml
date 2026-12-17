@@ -306,6 +306,20 @@
   when: linux_node_check.rc != 0
   tags: [linux, node]
 
+- name: Install global npm packages
+  ansible.builtin.shell: |
+    set -euo pipefail
+    export NVM_DIR="{{ linux_nvm_script | dirname }}"
+    . "{{ linux_nvm_script }}"
+    nvm use default >/dev/null
+    npm install -g --allow-scripts=agent-browser {{ npm_packages | join(' ') }}
+    corepack enable
+  args:
+    executable: /bin/bash
+  register: linux_npm_global
+  changed_when: "'added' in linux_npm_global.stdout or 'changed' in linux_npm_global.stdout"
+  tags: [linux, node]
+
 - name: Check pnpm installation
   ansible.builtin.command: which pnpm
   register: linux_pnpm_check

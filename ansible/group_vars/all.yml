@@ -92,10 +92,17 @@ go_tools:
 
 # Global npm packages (installed via the nvm-managed Node.js). On macOS these previously lived
 # in the Brewfile as `npm "..."` lines, which `brew bundle` does not support.
+# Node 25+ no longer bundles corepack, so it is installed explicitly.
 npm_packages:
+  - agent-browser
+  - corepack
+  - typescript
+  - typescript-language-server
+
+# macOS only: Linux gets Pi from its own installer and tree-sitter from a GitHub release.
+macos_npm_packages:
   - "@earendil-works/pi-coding-agent"
   - "@openai/codex"
-  - corepack
   - tree-sitter-cli
 
 linux_base_packages:
