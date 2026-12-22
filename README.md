@@ -16,8 +16,8 @@ Clone the repository on the target system and run this as your normal user:
 
 The script installs Ansible when necessary (a local virtual environment on macOS, `apt` on
 Debian/Ubuntu) and applies `ansible/playbook.yml`: packages, Stow links, fonts, tmux/TPM,
-and Go tooling. On Linux and WSL, a tool already available on `PATH` is left in place without
-an installer or version upgrade. Do not run it with `sudo`.
+and Go tooling. On Debian/Ubuntu and WSL, mise installs the shared locked CLI tools.
+The other upstream installers leave tools already on `PATH` in place. Do not run it with `sudo`.
 
 ### Native Windows
 
@@ -29,17 +29,47 @@ Set-ExecutionPolicy -Scope Process Bypass -Force
 ```
 
 This ensures WSL2 and Debian are available, then provisions native Windows. It imports the
-winget manifest, installs Herdr with its official PowerShell installer, creates configuration
-links, copies Pi and Zed settings, and checks the shell tools. Open a new PowerShell session
+winget manifest, installs locked CLI tools with mise and Herdr with its official PowerShell
+installer, creates configuration links, copies Pi and Zed settings, and checks the shell tools. Open a new PowerShell session
 when it completes.
 
 Use `./setup-wsl.ps1` for only the WSL stage, or `./setup-windows.ps1` for only native
-Windows. `setup-windows.ps1 -SkipPackages` skips winget and Herdr installation on a repeat run
-but still links, synchronizes, and verifies configuration.
+Windows. `setup-windows.ps1 -SkipPackages` skips winget, mise, and Herdr installation on a
+repeat run. Configuration linking, synchronization, and verification still run.
 
 > To configure the WSL distribution after `setup.ps1`, clone this repository inside WSL and
 > run `./setup.sh` there. Native Windows does not support tmux or Ghostty; psmux provides the
 > native PowerShell terminal-multiplexer setup.
+
+## Locked CLI tools
+
+Mise owns zoxide on Debian/Ubuntu, Debian WSL, and native Windows. Homebrew still owns it
+on macOS. Linux and WSL reuse the same Ansible tasks; the Windows process can read the
+same checkout over its WSL network path and keeps its executables on the Windows drive.
+
+For an existing installation, rerun setup with packages enabled and open a fresh Zsh or
+PowerShell 7 session. A Unix checkout already deployed with Stow can refresh just the
+locked tools with `ansible-playbook -i ansible/inventory.ini ansible/playbook.yml --tags mise`.
+Run `zoxide --version` and check `command -v zoxide` in Zsh or `(Get-Command zoxide).Source`
+in PowerShell. On the migrated platforms, the path should be under
+`~/.local/share/dotfiles-mise/data/installs` or `%LOCALAPPDATA%\dotfiles-mise\data\installs`,
+respectively. Setup leaves the old executable and the zoxide database in place. The first
+run of zoxide 0.11 migrates an existing `db.zo` to `db.txt`; back up the database before
+first use if you may need to roll back to an older version.
+
+To add a supported CLI, use a mise version compatible with the lockfile (the bootstrap
+version is in [mise-bootstrap.json](mise-bootstrap.json)). From the reviewed checkout, run
+`mise use --pin aqua:sharkdp/hyperfine` as an example, then:
+
+```sh
+mise lock --platform linux-x64,linux-arm64,windows-x64,windows-arm64
+```
+
+Review and commit only [mise.toml](mise.toml) and [mise.lock](mise.lock) for a routine
+addition. Check that every target has a download URL and checksum, then rerun setup to
+install the tool and refresh the list of directories the shell loads. The zoxide entry
+limits mise ownership to Linux and Windows; leave that restriction in place during the
+staged rollout.
 
 ## Verify and synchronize
 

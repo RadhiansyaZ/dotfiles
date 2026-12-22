@@ -1,0 +1,51 @@
+- name: Install locked dotfiles tools
+  vars:
+    mise_root: "{{ ansible_facts.env.HOME }}/.local/share/dotfiles-mise"
+    mise_bootstrap: "{{ lookup('ansible.builtin.file', dotfiles_dir ~ '/mise-bootstrap.json') | from_json }}"
+    mise_platform: "linux-{{ linux_ts_arch }}"
+  module_defaults:
+    ansible.builtin.command:
+      chdir: "{{ mise_root }}"
+  environment:
+    MISE_GLOBAL_CONFIG_FILE: "{{ dotfiles_dir }}/mise.toml"
+    MISE_SYSTEM_CONFIG_FILE: "{{ mise_root }}/no-system.toml"
+    MISE_CEILING_PATHS: "{{ mise_root | dirname }}"
+    MISE_TRUSTED_CONFIG_PATHS: "{{ dotfiles_dir }}"
+    MISE_DATA_DIR: "{{ mise_root }}/data"
+    MISE_CACHE_DIR: "{{ mise_root }}/cache"
+    MISE_STATE_DIR: "{{ mise_root }}/state"
+  block:
+    - name: Create local mise directory
+      ansible.builtin.file:
+        path: "{{ mise_root }}"
+        state: directory
+        mode: "0755"
+
+    - name: Bootstrap the pinned mise executable
+      ansible.builtin.get_url:
+        url: "https://github.com/jdx/mise/releases/download/v{{ mise_bootstrap.version }}/mise-v{{ mise_bootstrap.version }}-{{ mise_platform }}"
+        dest: "{{ mise_root }}/mise"
+        checksum: "sha256:{{ mise_bootstrap.sha256[mise_platform] }}"
+        mode: "0755"
+      when: not ansible_check_mode
+
+    - name: Install tools from the shared lockfile
+      ansible.builtin.command:
+        argv: ["{{ mise_root }}/mise", install, --locked]
+      register: mise_install
+      changed_when: "'already installed' not in mise_install.stderr or 'installed 0 tools' not in mise_install.stderr"
+      when: not ansible_check_mode
+
+    - name: Read installed tool directories for the shell
+      ansible.builtin.command:
+        argv: ["{{ mise_root }}/mise", bin-paths]
+      register: mise_bin_paths
+      changed_when: false
+      when: not ansible_check_mode
+
+    - name: Save installed tool directories for fresh shells
+      ansible.builtin.copy:
+        content: "{{ mise_bin_paths.stdout ~ '\n' }}"
+        dest: "{{ mise_root }}/bin-paths"
+        mode: "0644"
+      when: not ansible_check_mode

@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
     Standalone native Windows setup: winget packages + dotfiles symlinks.
@@ -15,7 +15,7 @@
     WSL distro name retained for compatibility with existing invocations. It is not otherwise needed.
 
 .PARAMETER SkipPackages
-    Skip winget package installation. Useful on re-runs when packages are already present.
+    Skip winget, mise, and Herdr installation on re-runs when packages are already present.
 
 .NOTES
     Run from any PowerShell session (it elevates itself):
@@ -197,6 +197,13 @@ if (-not (Get-Command go -ErrorAction SilentlyContinue)) {
 $RepoRoot = $PSScriptRoot
 Write-Ok "Repository source: $RepoRoot"
 
+if ($SkipPackages) {
+    Write-Ok "SkipPackages set: skipping locked mise tools."
+} else {
+    Write-Step "Installing locked mise tools"
+    & (Join-Path $RepoRoot "windows\install-mise-tools.ps1") -RepoRoot $RepoRoot
+}
+
 # --------------------------------------------------------------------------- 4. symlinks
 Write-Step "Creating config symlinks"
 
@@ -272,6 +279,10 @@ if (Test-Path $ppmEntry) {
 # --------------------------------------------------------------------------- 5. verify tools
 Write-Step "Verifying shell tools are on PATH"
 Update-SessionPath
+$misePaths = Join-Path $env:LOCALAPPDATA "dotfiles-mise\bin-paths"
+if (Test-Path -LiteralPath $misePaths) {
+    $env:PATH = (@(Get-Content -LiteralPath $misePaths -Encoding UTF8) + $env:PATH) -join ';'
+}
 $critical = @("starship", "fzf", "zoxide", "git", "nvim", "eza", "bat", "psmux", "glowm", "herdr")
 $missing = @()
 foreach ($tool in $critical) {

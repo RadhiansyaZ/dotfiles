@@ -25,6 +25,11 @@ $localBin = Join-Path $HOME ".local\bin"
 if ((Test-Path $localBin) -and ($env:PATH -notlike "*$localBin*")) { $env:PATH = "$localBin;$env:PATH" }
 $goBin = Join-Path $HOME "go\bin"
 if ((Test-Path $goBin) -and ($env:PATH -notlike "*$goBin*")) { $env:PATH = "$env:PATH;$goBin" }
+$misePaths = Join-Path $env:LOCALAPPDATA "dotfiles-mise\bin-paths"
+if (Test-Path -LiteralPath $misePaths) {
+    $bins = @(Get-Content -LiteralPath $misePaths -Encoding UTF8 | Where-Object { $_ })
+    $env:PATH = ($bins + @($env:PATH -split ';' | Where-Object { $_ -notin $bins })) -join ';'
+}
 
 # ---------------------------------------------------------------------------
 # EDITOR — prefer zed, fall back to nvim (mirrors the intent of .zshrc but guarded)
@@ -122,8 +127,7 @@ function Sync-PiSettings  { Sync-WindowsSettings -SkipZed @args }
 # `starship init` / `zoxide init` print a deterministic script that only
 # changes when the binary is upgraded. Spawning those processes on every shell
 # start (plus Defender scanning them cold) is the dominant startup cost, so we
-# cache the generated script to disk and regenerate only when the binary is
-# newer than the cache. Run `Reset-ShellCache` if a cache ever goes stale.
+# cache the generated script for the resolved binary path and modification time.
 # ---------------------------------------------------------------------------
 $script:ShellCacheDir = Join-Path $HOME ".cache\pwsh-init"
 
@@ -136,15 +140,15 @@ function Invoke-CachedInit {
     if (-not $cmd) { return }
 
     $cacheFile = Join-Path $script:ShellCacheDir "$Tool.ps1"
-    $binTime   = (Get-Item -LiteralPath $cmd.Source).LastWriteTimeUtc
+    $cacheKey  = "# $($cmd.Source) $((Get-Item -LiteralPath $cmd.Source).LastWriteTimeUtc.Ticks)"
     $fresh     = (Test-Path -LiteralPath $cacheFile) -and
-                 ((Get-Item -LiteralPath $cacheFile).LastWriteTimeUtc -ge $binTime)
+                 ((Get-Content -LiteralPath $cacheFile -TotalCount 1) -ceq $cacheKey)
 
     if (-not $fresh) {
         if (-not (Test-Path -LiteralPath $script:ShellCacheDir)) {
             New-Item -ItemType Directory -Force -Path $script:ShellCacheDir | Out-Null
         }
-        (& $Generate | Out-String) | Set-Content -LiteralPath $cacheFile -Encoding UTF8
+        @($cacheKey, (& $Generate | Out-String)) | Set-Content -LiteralPath $cacheFile -Encoding UTF8
     }
     . $cacheFile
 }
