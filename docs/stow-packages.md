@@ -16,14 +16,14 @@ For each conflict, inspect the target with `ls -l <target>` and compare it with 
 
 | Target state | Action |
 | --- | --- |
-| Regular file listed in `stow_conflict_files` | Provisioning moves it to `<target>.pre-stow` before stowing, preserving its permissions. If that backup path already exists, provisioning stops before Stow runs and leaves both files intact. Inspect and resolve the collision manually. |
+| Regular file listed in `stow_conflict_files` | Provisioning moves it to `<target>.pre-stow` before stowing, preserving its permissions. If a regular backup already exists, provisioning keeps it and moves the new backup into a private directory named `<target>.pre-stow.<suffix>`. If the original backup path is a symlink or another non-regular file, provisioning stops for manual resolution. |
 | Other regular file | Merge wanted changes into the repository copy, excluding secrets and machine-local values. Then move the target aside or ask the user. |
 | Symlink to somewhere outside this repository | Find what owns it before removing it. The regular-file backup task does not remove symlinks; Stow may report the conflict. |
 | Directory where the package has a file, or the reverse | Stop and ask the user. |
 
 Re-run the dry run until it reports no conflicts, then stow. Do not use `stow --adopt`; it overwrites the repository copy with the host file.
 
-Some applications recreate settings as regular files (Pi and Claude Code, for example). Their configured conflict paths are backed up as `<target>.pre-stow`; a later run refuses to overwrite an existing backup, so resolve or rename that backup before provisioning again.
+Some applications recreate settings as regular files (Pi and Claude Code, for example). If this happens, check the latest backup before restoring any local settings you want to keep.
 
 Provisioning uses `stow --stow` rather than `--restow` so already-correct links are not unlinked and recreated on every run. Consequently, it does not automatically remove links for paths later removed from a package. Review those changes with a `--restow` dry run and use a deliberate cleanup when needed.
 
