@@ -30,11 +30,15 @@ Zed connections and project history can contain machine-local metadata, so they 
 
 ## Herdr app guide snapshot
 
-The Windows Herdr desktop app regenerates `%USERPROFILE%\.config\herdr-app\AGENTS.md` on startup. After updating, launch the app once and run from WSL:
+The Windows Herdr desktop app regenerates `%USERPROFILE%\.config\herdr-app\AGENTS.md` on startup. After updating, launch the app once and run from WSL. At the prompt, enter the absolute WSL path to your Windows profile directory.
 
 ```sh
-bash scripts/refresh-herdr-guide.sh '/mnt/c/Users/<Windows-user>/.config/herdr-app/AGENTS.md'
+printf 'Windows profile directory (WSL path): '
+IFS= read -r windows_profile
+bash scripts/refresh-herdr-guide.sh "$windows_profile/.config/herdr-app/AGENTS.md"
 ```
+
+For restoring agent sessions in the Herdr app, see [per-pane agent resume](../herdr-app-agent-resume.md).
 
 The app's generated copy replaces the [repository snapshot](../../herdr-app/.config/herdr-app/AGENTS.md) when the text changes. The script normalizes Windows line endings and leaves an identical snapshot alone. Keep personal notes out of the snapshot. The script changes only the snapshot, leaves Windows files alone, and does not stage, commit, or push. Review the diff before committing. The [upstream license](../../herdr-app/LICENSE) is included alongside the Herdr app files.
 

@@ -1,6 +1,7 @@
 {
   "rules": [
     {"path": ".gitignore", "classification": "internal-metadata", "pages": [], "rationale": "Ignore rules are repository metadata."},
+    {"path": ".pi/**", "classification": "internal-metadata", "pages": [], "rationale": "Pi goal settings and records are internal workflow metadata."},
     {"path": ".git-crypt/**", "classification": "sensitive-boundary", "pages": ["docs/wiki/privacy-and-sensitive-boundaries.md"], "rationale": "Encrypted key material is documented only as an exclusion."},
     {"path": "postgresql/**", "classification": "sensitive-boundary", "pages": ["docs/wiki/privacy-and-sensitive-boundaries.md"], "rationale": "Database connection credentials are boundary-only material."},
     {"path": "docs/wiki/**", "classification": "internal-metadata", "pages": [], "rationale": "The authored wiki and its queue are validated directly."},
@@ -47,6 +48,11 @@
     {"path": "docs/idea-artifacts/RFC.md", "classification": "document", "pages": ["docs/wiki/architecture.md"], "rationale": "The wiki RFC informs its architecture."},
     {"path": "docs/package_management/ideas.md", "classification": "document", "pages": ["docs/wiki/machine-tooling.md", "docs/wiki/configuration-packages.md"], "rationale": "The package-management proposal informs tooling maintenance without changing current provisioning."},
     {"path": "docs/herdr-android-windows-wsl.md", "classification": "document", "pages": ["docs/wiki/setup-and-verification.md"], "rationale": "The manual Herdr Android setup and its verification are documented."},
+    {"path": "docs/aetosky-engineering-framework-findings.md", "classification": "internal-metadata", "pages": [], "rationale": "Framework research notes do not define dotfiles behavior."},
+    {"path": "docs/claude-chat-preferences.md", "classification": "internal-metadata", "pages": [], "rationale": "Paste-ready chat preferences do not affect provisioning."},
+    {"path": "docs/codemode-vs-context-mode.md", "classification": "internal-metadata", "pages": [], "rationale": "Tool comparison notes do not define repository behavior."},
+    {"path": "docs/herdr-app-agent-resume.md", "classification": "document", "pages": ["docs/wiki/synchronization.md"], "rationale": "The resume guide covers restoring agent sessions in the Herdr app."},
+    {"path": "docs/package_management/dotfile-manager-comparison.md", "classification": "internal-metadata", "pages": [], "rationale": "Manager comparison notes do not define current provisioning."},
     {"path": "docs/bmad.md", "classification": "document", "pages": ["docs/wiki/setup-and-verification.md", "docs/wiki/configuration-packages.md", "docs/wiki/machine-tooling.md"], "rationale": "BMAD shared-skill restoration, project usage, and release transitions are documented."},
     {"path": "docs/stow-packages.md", "classification": "document", "pages": ["docs/wiki/unix-provisioning.md", "docs/wiki/configuration-packages.md"], "rationale": "Stow package scope and conflict handling are part of Unix provisioning."},
     {"path": "README.md", "classification": "document", "pages": ["docs/wiki/setup-and-verification.md"], "rationale": "The setup entry point is documented."},
