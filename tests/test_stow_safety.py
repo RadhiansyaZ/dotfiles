@@ -113,7 +113,7 @@ class StowSafetyTests(unittest.TestCase):
                 links_before,
             )
 
-    def test_existing_backup_stops_without_changing_either_file(self):
+    def test_existing_backup_is_preserved_and_new_conflict_gets_separate_backup(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             home, package_root = self.create_fixture_paths(Path(temp_dir))
             target = home / ".zshrc"
@@ -124,13 +124,20 @@ class StowSafetyTests(unittest.TestCase):
             backup.chmod(0o640)
 
             result = self.run_fixture(home, package_root)
-            self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertIn("already exists", result.stdout + result.stderr)
-            self.assertEqual(target.read_text(encoding="utf-8"), "original target\n")
+            self.assert_success(result)
+            self.assertTrue(target.is_symlink())
+            self.assertEqual(target.resolve(), package_root / "zsh/.zshrc")
             self.assertEqual(backup.read_text(encoding="utf-8"), "existing backup\n")
-            self.assertEqual(stat.S_IMODE(target.stat().st_mode), 0o600)
             self.assertEqual(stat.S_IMODE(backup.stat().st_mode), 0o640)
-            self.assertFalse((home / ".gdt.zshrc").exists())
+            backup_dirs = list(home.glob(".zshrc.pre-stow.*"))
+            self.assertEqual(len(backup_dirs), 1)
+            self.assertEqual(stat.S_IMODE(backup_dirs[0].stat().st_mode), 0o700)
+            saved_target = backup_dirs[0] / target.name
+            self.assertEqual(saved_target.read_text(encoding="utf-8"), "original target\n")
+            self.assertEqual(stat.S_IMODE(saved_target.stat().st_mode), 0o600)
+
+            self.assert_success(self.run_fixture(home, package_root))
+            self.assertEqual(list(home.glob(".zshrc.pre-stow.*")), backup_dirs)
 
     def test_symlink_backup_collision_and_symlink_conflict_are_left_untouched(self):
         with tempfile.TemporaryDirectory() as temp_dir:

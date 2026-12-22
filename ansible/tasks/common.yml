@@ -66,9 +66,9 @@
   register: stow_conflict_backup_stats
   tags: [stow]
 
-- name: Refuse to replace an existing stow conflict backup
+- name: Refuse unexpected stow conflict backup types
   ansible.builtin.fail:
-    msg: "Refusing to back up {{ item.item }} because {{ item.item }}.pre-stow already exists. Resolve the backup before stowing."
+    msg: "Refusing to back up {{ item.item }} because {{ item.item }}.pre-stow already exists and is not a regular file. Resolve the backup before stowing."
   loop: "{{ stow_conflict_stats.results }}"
   loop_control:
     index_var: stow_conflict_index
@@ -77,16 +77,26 @@
     - item.stat.isreg
     - not item.stat.islnk
     - stow_conflict_backup_stats.results[stow_conflict_index].stat.exists
+    - not stow_conflict_backup_stats.results[stow_conflict_index].stat.isreg
   tags: [stow]
 
 - name: Back up plain-file stow conflicts
-  ansible.builtin.command:
-    argv:
-      - mv
-      - -n
-      - "{{ item.item }}"
-      - "{{ item.item }}.pre-stow"
-    creates: "{{ item.item }}.pre-stow"
+  ansible.builtin.shell: |
+    set -eu
+    target={{ item.item | quote }}
+    backup="$target.pre-stow"
+    if [ -f "$backup" ] && [ ! -L "$backup" ]; then
+      backup_dir=$(mktemp -d "$backup.XXXXXXXX")
+      backup="$backup_dir/${target##*/}"
+    elif [ -e "$backup" ] || [ -L "$backup" ]; then
+      printf 'Unexpected backup type at %s\n' "$backup" >&2
+      exit 1
+    fi
+    mv -n "$target" "$backup"
+    if [ -e "$target" ] || [ -L "$target" ]; then
+      printf 'Could not move %s to %s\n' "$target" "$backup" >&2
+      exit 1
+    fi
   loop: "{{ stow_conflict_stats.results }}"
   when:
     - item.stat.exists
