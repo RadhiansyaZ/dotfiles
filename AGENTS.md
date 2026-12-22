@@ -26,6 +26,7 @@ Preserve that separation: repository files are canonical; Pi and Zed settings ar
 - `docs/bmad.md` – BMAD preview shared-skill installation, restoration, and per-project usage.
 - `docs/package_management/ideas.md` – package lifecycle proposal, structured catalogue options, and reproducibility trade-offs.
 - `docs/package_management/dotfile-manager-comparison.md` – Windows dotfile deployment options and repository fit.
+- `docs/package_management/cross-platform-dotfiles-context.md` – maintainer goals, historical mise pilots, and open decisions.
 - `docs/codemode-vs-context-mode.md` – Pi codemode, Claude Code plugin options, and what replacing context-mode would cover.
 - `docs/aetosky-engineering-framework-findings.md` – gating flow gaps, implicit state machines, and deterministic script candidates for the Aetosky engineering framework skill.
 - `docs/` — detailed documentation, including `docs/wiki/machine-tooling.md` for cross-platform package and tooling inventory.

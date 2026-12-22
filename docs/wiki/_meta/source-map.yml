@@ -47,6 +47,7 @@
     {"path": "docs/idea-artifacts/PLAN.md", "classification": "document", "pages": ["docs/wiki/maintenance.md"], "rationale": "The implementation plan informs maintenance."},
     {"path": "docs/idea-artifacts/RFC.md", "classification": "document", "pages": ["docs/wiki/architecture.md"], "rationale": "The wiki RFC informs its architecture."},
     {"path": "docs/package_management/ideas.md", "classification": "document", "pages": ["docs/wiki/machine-tooling.md", "docs/wiki/configuration-packages.md"], "rationale": "The package-management proposal informs tooling maintenance without changing current provisioning."},
+    {"path": "docs/package_management/cross-platform-dotfiles-context.md", "classification": "document", "pages": ["docs/wiki/maintenance.md"], "rationale": "The maintainer context records the direction and verification gates for future dotfile maintenance."},
     {"path": "docs/herdr-android-windows-wsl.md", "classification": "document", "pages": ["docs/wiki/setup-and-verification.md"], "rationale": "The manual Herdr Android setup and its verification are documented."},
     {"path": "docs/aetosky-engineering-framework-findings.md", "classification": "internal-metadata", "pages": [], "rationale": "Framework research notes do not define dotfiles behavior."},
     {"path": "docs/claude-chat-preferences.md", "classification": "internal-metadata", "pages": [], "rationale": "Paste-ready chat preferences do not affect provisioning."},
