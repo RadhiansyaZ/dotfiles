@@ -4,6 +4,7 @@ source_files:
   - setup.sh
   - ansible/playbook.yml
   - ansible/tasks/common.yml
+  - ansible/tasks/mise.yml
   - ansible/tasks/verify.yml
   - ansible/group_vars/all.yml
   - starship/.config/starship.toml
@@ -18,6 +19,10 @@ last_reviewed: 2026-10-07
 [`setup.sh`](../../setup.sh) bootstraps Ansible, then executes [ansible/playbook.yml](../../ansible/playbook.yml). macOS uses a repository-local Python environment when Ansible is absent; Debian/Ubuntu uses `apt`. The playbook dispatches macOS, Linux, and shared tasks. It supports Darwin and Debian-family Linux, rejecting other operating systems and Linux families before provisioning, including tagged runs. After setup it probes `zsh`, `stow`, `nvim`, and `pyenv` with `--version`, and `tmux` with `-V`. The non-mutating probes also run in Ansible check mode; one aggregate failure reports missing commands and probe diagnostics. On Linux and WSL, Herdr is installed through its official curl installer when absent. Upstream and release installers first check command availability and leave an installed tool at its current version.
 
 Shared tasks provision Krew on macOS, Debian/Ubuntu, and WSL from the matching official Darwin/Linux latest-release archive. They require Git, preserve an existing executable installation, and remove temporary extraction files after success or failure. Krew uses `${KREW_ROOT:-$HOME/.krew}/bin`, which the [Zsh configuration](../../zsh/.zshrc) adds to `PATH`. `kubectl` v1.12 or newer is an external prerequisite for using Krew; setup does not install kubectl or Krew on native Windows. See the [Krew task](../../ansible/tasks/krew.yml).
+
+## Locked CLI tools
+
+Debian/Ubuntu and Debian WSL run the same [mise tasks](../../ansible/tasks/mise.yml). The tasks install from the shared lockfile and save the installed directories under `~/.local/share/dotfiles-mise` for fresh Zsh sessions. Use `--tags mise` to run only this part of the playbook. macOS keeps the [Brewfile](../../Brewfile) as its zoxide installer.
 
 ## Constraints
 

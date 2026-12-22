@@ -13,7 +13,7 @@
 
   tasks:
     - name: Load architecture mapping
-      ansible.builtin.include_tasks: tasks/arch.yml
+      ansible.builtin.import_tasks: tasks/arch.yml
       when: ansible_facts.system == 'Linux'
       tags: [always]
 
@@ -26,6 +26,11 @@
       ansible.builtin.include_tasks: tasks/linux.yml
       when: ansible_facts.system == 'Linux'
       tags: [linux, packages]
+
+    - name: Install locked CLI tools on Debian-family Linux
+      ansible.builtin.import_tasks: tasks/mise.yml
+      when: ansible_facts.system == 'Linux'
+      tags: [linux, packages, mise]
 
     - name: Run shared setup tasks
       ansible.builtin.include_tasks: tasks/common.yml

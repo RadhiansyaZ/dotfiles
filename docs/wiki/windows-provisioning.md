@@ -4,6 +4,7 @@ source_files:
   - setup.ps1
   - setup-wsl.ps1
   - setup-windows.ps1
+  - windows/install-mise-tools.ps1
   - windows/packages/packages.winget.json
   - windows/powershell/Microsoft.PowerShell_profile.ps1
 last_reviewed: 2026-10-07
@@ -16,7 +17,9 @@ The manifest installs Google Chrome and setup installs `glowm` through the provi
 
 ## Guidance
 
-Use `setup-wsl.ps1` only for the WSL stage and `setup-windows.ps1` only for native provisioning. Use `-SkipPackages` only when deliberately skipping winget and Herdr installation on a repeat run.
+Use `setup-wsl.ps1` only for the WSL stage and `setup-windows.ps1` only for native provisioning. Use `-SkipPackages` only when deliberately skipping winget, mise, and Herdr installation on a repeat run.
+
+[The native mise installer](../../windows/install-mise-tools.ps1) reads the shared manifest and lockfile from the canonical checkout, including over the WSL network path. It installs tools and saves their directories under `%LOCALAPPDATA%\dotfiles-mise`. The PowerShell 7 profile prepends those directories before initializing zoxide, so an old WinGet executable can stay installed without taking precedence.
 
 ## Verification
 

@@ -23,7 +23,6 @@
         { "PackageIdentifier": "eza-community.eza" },
         { "PackageIdentifier": "jqlang.jq" },
         { "PackageIdentifier": "FiloSottile.age" },
-        { "PackageIdentifier": "ajeetdsouza.zoxide" },
         { "PackageIdentifier": "Starship.Starship" },
         { "PackageIdentifier": "JesseDuffield.lazygit" },
         { "PackageIdentifier": "GoLang.Go" },

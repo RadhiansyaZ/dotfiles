@@ -231,26 +231,6 @@
   when: linux_herdr_check.rc != 0
   tags: [linux, packages]
 
-- name: Check zoxide installation
-  ansible.builtin.command: which zoxide
-  register: linux_zoxide_check
-  changed_when: false
-  failed_when: false
-  tags: [linux, packages]
-
-- name: Download zoxide installer when missing
-  ansible.builtin.get_url:
-    url: https://raw.githubusercontent.com/ajeetdsouza/zoxide/main/install.sh
-    dest: /tmp/zoxide-install.sh
-    mode: "0755"
-  when: linux_zoxide_check.rc != 0
-  tags: [linux, packages]
-
-- name: Install zoxide when missing
-  ansible.builtin.command: /tmp/zoxide-install.sh
-  when: linux_zoxide_check.rc != 0
-  tags: [linux, packages]
-
 - name: Check nvm installation
   ansible.builtin.stat:
     path: "{{ item }}"

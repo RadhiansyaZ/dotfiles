@@ -171,7 +171,6 @@ source $HOME/.gdt.zshrc
 
 if [[ -n $_human_shell ]]; then
   eval "$(fzf --zsh)"
-  eval "$(zoxide init zsh --cmd cd)"
   eval "$(starship init zsh)"
 
   ZSH_PLUGIN_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins"
@@ -253,6 +252,15 @@ fi
 
 if [[ -f "$HOME/.local/bin/env" ]]; then
   source "$HOME/.local/bin/env"
+fi
+
+# Load the installed dotfiles tools before any older binaries on PATH.
+if is_linux && [[ -r "$XDG_DATA_HOME/dotfiles-mise/bin-paths" ]]; then
+  typeset -U path
+  path=("${(@f)$(<"$XDG_DATA_HOME/dotfiles-mise/bin-paths")}" $path)
+fi
+if [[ -n $_human_shell ]]; then
+  eval "$(zoxide init zsh --cmd cd)"
 fi
 
 alias obsidian='"$HOME/.local/bin/obsidian.AppImage"'

@@ -34,9 +34,9 @@ right machine-specific source.
 | Machine | Bootstrap command | Installer(s) | Configuration delivery | Important boundary |
 | --- | --- | --- | --- | --- |
 | **macOS** | `./setup.sh` | Ansible, Homebrew Bundle, NVM, direct Go installer | GNU Stow | The Brewfile is macOS-only. |
-| **Debian/Ubuntu** | `./setup.sh` | Ansible, APT, upstream installers/releases, NVM | GNU Stow | Targets Debian-family Linux only. |
+| **Debian/Ubuntu** | `./setup.sh` | Ansible, APT, mise, upstream installers/releases, NVM | GNU Stow | Targets Debian-family Linux only. |
 | **WSL (Debian)** | `./setup.ps1`, then `./setup.sh` inside WSL | Windows bootstrap plus the Debian/Ubuntu path | Stow, except native copied SSH config | WSL is the full Unix development environment. |
-| **Native Windows** | Elevated `./setup.ps1` or `./setup-windows.ps1` | Winget | Symlinks plus selected one-way copies | Does not replace the Unix/WSL toolchain. |
+| **Native Windows** | Elevated `./setup.ps1` or `./setup-windows.ps1` | Winget and mise | Symlinks plus selected one-way copies | Does not replace the Unix/WSL toolchain. |
 
 ### Fastest way to locate a discrepancy
 
@@ -63,7 +63,8 @@ machine.
 | `stow` | Installed | Installed | Not provisioned | Windows uses symlinks/copies instead. |
 | `tmux` / TPM | Installed | Installed | Not provisioned | Use WSL for tmux. |
 | Herdr | Installed | Installed | Installed | Homebrew on macOS, the official curl installer on Linux/WSL, and the official PowerShell installer on Windows. |
-| `starship`, `fzf`, `zoxide` | Installed | Installed | Installed | Shared prompt behavior; PowerShell caches its initialization. |
+| `starship`, `fzf` | Installed | Installed | Installed | Shared prompt behavior. |
+| `zoxide` | Homebrew | Locked by mise | Locked by mise | PowerShell caches initialization for the resolved binary. |
 | `bat`, `fd`, `ripgrep`, `eza`, `jq`, `tree`, `htop` | Installed | Installed | `bat`, `fd`, `ripgrep`, `eza`, `jq` installed; `tree` and `htop` not provisioned | Linux exposes Debian names as `bat` and `fd` links. |
 | `gh`, `lazygit` | Installed | Installed | Installed | Linux obtains both from upstream releases/repositories. |
 | `lazysql`, `htmlq`, `saml2aws`, `act`, `actionlint`, `dbmate` | Installed | Installed | Not provisioned | Linux uses GitHub releases/direct binary; two release assets are x86_64-only. |
@@ -113,7 +114,7 @@ macOS-exclusive; the parity matrix identifies their other implementations.
 - Database support: `postgresql-client`, `sqitch`, and `libdbd-pg-perl`.
 - Linux release install behavior: latest Neovim is installed under `/opt` and linked to
   `/usr/local/bin/nvim`; the older APT Neovim package is removed.
-- Linux installs Herdr, Zoxide, PNPM, UV, Starship, NVM, and AWS CLI through their upstream
+- Linux installs Herdr, PNPM, UV, Starship, NVM, and AWS CLI through their upstream
   installers rather than APT.
 - Linux installs a Rust toolchain with rustup (`--no-modify-path`) and builds
   [mdv](https://github.com/posaune0423/mdv) from source into `~/.local/bin`. Upstream
@@ -139,7 +140,7 @@ macOS-exclusive; the parity matrix identifies their other implementations.
 
 | Group | Winget packages |
 | --- | --- |
-| Shell and terminal | PowerShell, Windows Terminal, psmux, Starship, Zoxide, FZF |
+| Shell and terminal | PowerShell, Windows Terminal, psmux, Starship, FZF |
 | File and JSON tools | Eza, Bat, FD, Ripgrep, JQ |
 | Development | Git, GitHub CLI, Neovim, Go, Python 3.12, UV, NVM for Windows, PNPM, AWS CLI, Terraform, glowm |
 | Developer applications | Zed, DBeaver Community, Bruno, Google Chrome, Lazygit |
@@ -263,6 +264,7 @@ The repository remains canonical, and Windows copies flow from it only.
 | macOS installer behavior | `ansible/tasks/macos.yml` | This document |
 | Shared Unix installer behavior, including Krew | `ansible/tasks/common.yml` and included task files | This document and Unix provisioning |
 | Native Windows package | `windows/packages/packages.winget.json` | This document |
+| Routine locked CLI on Linux/WSL and Windows | [mise.toml](../../mise.toml) and [mise.lock](../../mise.lock) | Review the platform URLs and checksums; this inventory links to the manifest |
 | Windows links/copy policy | `setup-windows.ps1`, `sync-win.ps1`, and `windows/sync-*.ps1` | `README.md`, `AGENTS.md`, and this document |
 
 After a change, run the relevant setup path. The Unix playbook rejects unsupported
@@ -318,7 +320,7 @@ release page, or installer documentation used by the Ansible task.
 
 | Installer path | Tools and source links |
 | --- | --- |
-| Download/install script or official archive | [Go downloads](https://go.dev/dl/), [Herdr installer](https://herdr.dev/install.sh), [Starship installer](https://starship.rs/install.sh), [Zoxide installer](https://raw.githubusercontent.com/ajeetdsouza/zoxide/main/install.sh), [NVM installer](https://github.com/nvm-sh/nvm), [PNPM installer](https://pnpm.io/installation), [UV installer](https://docs.astral.sh/uv/getting-started/installation/), [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), [pre-commit](https://pre-commit.com/#install), [rustup](https://rustup.rs/), [Nerd Fonts releases](https://github.com/ryanoasis/nerd-fonts/releases) |
+| Download/install script or official archive | [Go downloads](https://go.dev/dl/), [Herdr installer](https://herdr.dev/install.sh), [Starship installer](https://starship.rs/install.sh), [NVM installer](https://github.com/nvm-sh/nvm), [PNPM installer](https://pnpm.io/installation), [UV installer](https://docs.astral.sh/uv/getting-started/installation/), [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), [pre-commit](https://pre-commit.com/#install), [rustup](https://rustup.rs/), [Nerd Fonts releases](https://github.com/ryanoasis/nerd-fonts/releases) |
 | APT repository added by the playbook | [GitHub CLI Linux install source](https://github.com/cli/cli/blob/trunk/docs/install_linux.md), [eza Debian package source](https://github.com/eza-community/eza/blob/main/deb.asc) |
 | Latest GitHub release asset | [Neovim](https://github.com/neovim/neovim/releases/latest), [tree-sitter CLI](https://github.com/tree-sitter/tree-sitter/releases/latest), [Lazygit](https://github.com/jesseduffield/lazygit/releases/latest), [Lazysql](https://github.com/jorgerojas26/lazysql/releases/latest), [act](https://github.com/nektos/act/releases/latest), [actionlint](https://github.com/rhysd/actionlint/releases/latest), [htmlq](https://github.com/mgdm/htmlq/releases/latest), [saml2aws](https://github.com/Versent/saml2aws/releases/latest) |
 | Direct release binary | [dbmate](https://github.com/amacneil/dbmate/releases/latest) |
@@ -354,7 +356,7 @@ installing.
 
 | Group | Winget manifest source links |
 | --- | --- |
-| Shell and terminal | [Microsoft.PowerShell](https://github.com/microsoft/winget-pkgs/search?q=Microsoft.PowerShell&type=code), [Microsoft.WindowsTerminal](https://github.com/microsoft/winget-pkgs/search?q=Microsoft.WindowsTerminal&type=code), [Starship.Starship](https://github.com/microsoft/winget-pkgs/search?q=Starship.Starship&type=code), [ajeetdsouza.zoxide](https://github.com/microsoft/winget-pkgs/search?q=ajeetdsouza.zoxide&type=code), [junegunn.fzf](https://github.com/microsoft/winget-pkgs/search?q=junegunn.fzf&type=code) |
+| Shell and terminal | [Microsoft.PowerShell](https://github.com/microsoft/winget-pkgs/search?q=Microsoft.PowerShell&type=code), [Microsoft.WindowsTerminal](https://github.com/microsoft/winget-pkgs/search?q=Microsoft.WindowsTerminal&type=code), [Starship.Starship](https://github.com/microsoft/winget-pkgs/search?q=Starship.Starship&type=code), [junegunn.fzf](https://github.com/microsoft/winget-pkgs/search?q=junegunn.fzf&type=code) |
 | File and JSON tools | [eza-community.eza](https://github.com/microsoft/winget-pkgs/search?q=eza-community.eza&type=code), [sharkdp.bat](https://github.com/microsoft/winget-pkgs/search?q=sharkdp.bat&type=code), [sharkdp.fd](https://github.com/microsoft/winget-pkgs/search?q=sharkdp.fd&type=code), [BurntSushi.ripgrep.MSVC](https://github.com/microsoft/winget-pkgs/search?q=BurntSushi.ripgrep.MSVC&type=code), [jqlang.jq](https://github.com/microsoft/winget-pkgs/search?q=jqlang.jq&type=code), [FiloSottile.age](https://github.com/microsoft/winget-pkgs/search?q=FiloSottile.age&type=code) |
 | Development | [Git.Git](https://github.com/microsoft/winget-pkgs/search?q=Git.Git&type=code), [GitHub.cli](https://github.com/microsoft/winget-pkgs/search?q=GitHub.cli&type=code), [Neovim.Neovim](https://github.com/microsoft/winget-pkgs/search?q=Neovim.Neovim&type=code), [GoLang.Go](https://github.com/microsoft/winget-pkgs/search?q=GoLang.Go&type=code), [Python.Python.3.12](https://github.com/microsoft/winget-pkgs/search?q=Python.Python.3.12&type=code), [astral-sh.uv](https://github.com/microsoft/winget-pkgs/search?q=astral-sh.uv&type=code), [CoreyButler.NVMforWindows](https://github.com/microsoft/winget-pkgs/search?q=CoreyButler.NVMforWindows&type=code), [pnpm.pnpm](https://github.com/microsoft/winget-pkgs/search?q=pnpm.pnpm&type=code), [Amazon.AWSCLI](https://github.com/microsoft/winget-pkgs/search?q=Amazon.AWSCLI&type=code), [Hashicorp.Terraform](https://github.com/microsoft/winget-pkgs/search?q=Hashicorp.Terraform&type=code) |
 | Developer applications | [Zed.Zed](https://github.com/microsoft/winget-pkgs/search?q=Zed.Zed&type=code), [DBeaver.DBeaver.Community](https://github.com/microsoft/winget-pkgs/search?q=DBeaver.DBeaver.Community&type=code), [Bruno.Bruno](https://github.com/microsoft/winget-pkgs/search?q=Bruno.Bruno&type=code), [Google.Chrome](https://github.com/microsoft/winget-pkgs/search?q=Google.Chrome&type=code), [JesseDuffield.lazygit](https://github.com/microsoft/winget-pkgs/search?q=JesseDuffield.lazygit&type=code) |
