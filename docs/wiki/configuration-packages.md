@@ -17,7 +17,7 @@ source_files:
   - docs/package_management/ideas.md
   - docs/stow-packages.md
   - pi/.pi/agent/extensions/pi-lens.json
-last_reviewed: 2026-10-13
+last_reviewed: 2026-12-22
 ---
 # Configuration packages
 
@@ -28,6 +28,12 @@ Unix Stow delivers Starship to `~/.config/starship.toml`, Herdr to `~/.config/he
 The tracked Zed settings hold shared preferences only. Connection definitions and project history are application-local state and are excluded from canonical settings; see [synchronization](synchronization.md). Claude hook commands and the Zsh `obsidian` alias use quoted `$HOME`-relative paths. These references do not install the local hooks or application binary.
 
 WezTerm uses one shared configuration across platforms. Unix hosts deploy it through GNU Stow, while Windows setup links it into the user configuration directory. The WSL:Debian default applies only to Windows target triples; macOS and Linux retain their native default domain. These are configuration delivery paths only – none installs the WezTerm application.
+
+## Zsh and coding agents
+
+Claude Code and Codex source `~/.zshrc` from a non-interactive shell and replay the captured aliases, functions, and `PATH` for each command. `zsh/.zshrc` therefore loads these only for interactive shells outside an agent: completion, the `cat` (bat) and `ls` (eza) aliases, the zoxide `cd` replacement, fzf, Starship, OSC 7 directory reporting, and Zsh plugins. `PATH`, nvm, pyenv, and the remaining aliases load everywhere. `CLAUDECODE` and `CODEX_CI` identify agents that start `zsh -i`. Pi runs commands with Bash and inherits the environment of the shell that launched it; `shellCommandPrefix` in its settings exports `GIT_EDITOR=true` so Git never waits for an editor.
+
+To keep startup fast, `zsh/.zshrc` puts the default nvm Node.js version on `PATH` and loads nvm on first use, runs the full completion check once a day, and skips the pyenv rehash. Run `rm ~/.zcompdump` or `pyenv rehash` when a new completion or Python command is missing.
 
 ## WezTerm Mermaid preview
 

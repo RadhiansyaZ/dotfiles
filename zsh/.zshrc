@@ -1,3 +1,9 @@
+# Claude Code and Codex source this file from a non-interactive shell and replay
+# the result before each command. Load prompt, completion, and command overrides
+# only for people. PATH and tool setup below must stay available to agents.
+_human_shell=
+[[ -o interactive && -z "$CLAUDECODE" && -z "$CODEX_CI" ]] && _human_shell=1
+
 ## History
 HISTSIZE=2000
 HISTFILE=~/.zsh_history
@@ -17,7 +23,18 @@ fpath=("$HOME/.docker/completions" $fpath)
 fpath=("$HOME/.local/share/zsh/site-functions" $fpath)
 
 ## Load completions
-autoload -Uz compinit && compinit
+# The full check is slow, so run it once a day. After adding completions, run
+# `rm ~/.zcompdump` to pick them up sooner.
+if [[ -n $_human_shell ]]; then
+  autoload -Uz compinit
+  _zcompdump_fresh=(~/.zcompdump(N.mh-24))
+  if (( $#_zcompdump_fresh )); then
+    compinit -C
+  else
+    compinit && touch ~/.zcompdump
+  fi
+  unset _zcompdump_fresh
+fi
 
 # Platform helpers
 is_macos() { [[ "$(uname)" == "Darwin" ]]; }
@@ -43,8 +60,10 @@ bindkey '^[[3;5~' kill-word
 # CLI Alias
 
 ## Rust utility: bat eza fd fzf ripgrep tree zoxide
-alias cat="bat --style=plain"
-alias ls="eza"
+if [[ -n $_human_shell ]]; then
+  alias cat="bat --style=plain"
+  alias ls="eza"
+fi
 alias curltime="curl -o /dev/null -s -w 'Establish Connection: %{time_connect}s\nTTFB: %{time_starttransfer}s\nTotal: %{time_total}s\n'"
 alias jqsanitize="jq -R . | jq -s . | jq -r 'join(\"\")'"
 if is_macos && command -v pbpaste >/dev/null 2>&1; then
@@ -136,7 +155,7 @@ export PATH=/usr/local/bin:$PATH
 # Report cwd to the terminal via OSC 7 so new panes/tabs open in the current
 # directory (e.g. WezTerm WSL splits land in ~ instead of /mnt/c/Users). Gated
 # to terminals that consume it to avoid stray escapes elsewhere.
-if [[ -n "${WEZTERM_PANE:-}" || "${TERM_PROGRAM:-}" == (WezTerm|ghostty) ]]; then
+if [[ -n $_human_shell && ( -n "${WEZTERM_PANE:-}" || "${TERM_PROGRAM:-}" == (WezTerm|ghostty) ) ]]; then
   _osc7_report_cwd() {
     printf '\033]7;file://%s%s\033\\' "${HOST}" "${PWD// /%20}"
   }
@@ -150,18 +169,20 @@ fi
 
 source $HOME/.gdt.zshrc
 
-eval "$(fzf --zsh)"
-eval "$(zoxide init zsh --cmd cd)"
-eval "$(starship init zsh)"
+if [[ -n $_human_shell ]]; then
+  eval "$(fzf --zsh)"
+  eval "$(zoxide init zsh --cmd cd)"
+  eval "$(starship init zsh)"
 
-ZSH_PLUGIN_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins"
+  ZSH_PLUGIN_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins"
 
-if [[ -f "$ZSH_PLUGIN_DIR/zsh-autosuggestions/zsh-autosuggestions.zsh" ]]; then
-  source "$ZSH_PLUGIN_DIR/zsh-autosuggestions/zsh-autosuggestions.zsh"
-fi
+  if [[ -f "$ZSH_PLUGIN_DIR/zsh-autosuggestions/zsh-autosuggestions.zsh" ]]; then
+    source "$ZSH_PLUGIN_DIR/zsh-autosuggestions/zsh-autosuggestions.zsh"
+  fi
 
-if [[ -f "$ZSH_PLUGIN_DIR/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]]; then
-  source "$ZSH_PLUGIN_DIR/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+  if [[ -f "$ZSH_PLUGIN_DIR/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]]; then
+    source "$ZSH_PLUGIN_DIR/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+  fi
 fi
 
 # >>> forge initialize >>>
@@ -197,13 +218,37 @@ esac
 # pnpm end
 
 export NVM_DIR="$HOME/.config/nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+# Sourcing nvm.sh is slow. Put the default Node on PATH directly and load nvm on
+# first use. Keep a version inherited from the parent shell (`nvm use 24; claude`).
+# If the default alias does not name an installed version, load nvm now.
+if [[ -s "$NVM_DIR/nvm.sh" ]]; then
+  _nvm_version=default
+  while [[ -r "$NVM_DIR/alias/$_nvm_version" ]]; do
+    _nvm_version=$(<"$NVM_DIR/alias/$_nvm_version")
+  done
+  if [[ -x "$NVM_DIR/versions/node/$_nvm_version/bin/node" ]]; then
+    if [[ $PATH != *"$NVM_DIR/versions/node/"* ]]; then
+      path=("$NVM_DIR/versions/node/$_nvm_version/bin" $path)
+    fi
+    nvm() {
+      unset -f nvm
+      # Agents may replay this function without the exported variables.
+      export NVM_DIR="${NVM_DIR:-$HOME/.config/nvm}"
+      source "$NVM_DIR/nvm.sh" --no-use
+      [[ -o interactive && -s "$NVM_DIR/bash_completion" ]] && source "$NVM_DIR/bash_completion"
+      nvm "$@"
+    }
+  else
+    source "$NVM_DIR/nvm.sh"
+  fi
+  unset _nvm_version
+fi
 
 export PYENV_ROOT="$HOME/.pyenv"
 [[ -d "$PYENV_ROOT/bin" ]] && export PATH="$PYENV_ROOT/bin:$PATH"
 if command -v pyenv >/dev/null 2>&1; then
-  eval "$(pyenv init - zsh)"
+  # pip installs trigger a rehash themselves; run `pyenv rehash` if a shim is missing.
+  eval "$(pyenv init - --no-rehash zsh)"
 fi
 
 if [[ -f "$HOME/.local/bin/env" ]]; then
@@ -221,7 +266,7 @@ alias h='helm3'
 # Records come from ~/.claude/hooks/herdr-app-resume.sh and
 # ~/.pi/agent/extensions/herdr-app-resume.ts. One-shot: the record is deleted
 # first, so a failed resume does not loop.
-if [[ -o interactive && -n "$HC_TERMINAL_ID" && -z "$CLAUDECODE" ]] && command -v jq >/dev/null 2>&1; then
+if [[ -n $_human_shell && -n "$HC_TERMINAL_ID" ]] && command -v jq >/dev/null 2>&1; then
   _herdr_resume_dir="${XDG_STATE_HOME:-$HOME/.local/state}/herdr-app-resume"
   for _herdr_resume_agent in claude pi; do
     if [[ $_herdr_resume_agent == claude ]]; then
@@ -246,3 +291,4 @@ if [[ -o interactive && -n "$HC_TERMINAL_ID" && -z "$CLAUDECODE" ]] && command -
   done
   unset _herdr_resume_dir _herdr_resume_agent _herdr_resume_file _herdr_resume_id _herdr_resume_cwd _herdr_resume_log
 fi
+unset _human_shell
