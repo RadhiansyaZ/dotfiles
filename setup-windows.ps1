@@ -1,21 +1,21 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-    Standalone native Windows setup: winget packages + dotfiles symlinks.
+    Standalone native Windows setup: winget, mise and dotfiles symlinks.
 
 .DESCRIPTION
-    Installs winget packages and creates Windows config symlinks from this repository.
+    Installs winget and mise packages and creates Windows config symlinks from this repository.
     It works whether the repository is opened through a WSL UNC path or from a Windows clone.
 
     The script self-elevates: if not already running as Administrator it re-launches itself
     via UAC, forwarding its parameters. Admin is required because machine-scoped MSI packages
-    (e.g. Starship.Starship) cannot install otherwise.
+    (e.g. Python.Python.3.12) cannot install otherwise.
 
 .PARAMETER Distro
     WSL distro name retained for compatibility with existing invocations. It is not otherwise needed.
 
 .PARAMETER SkipPackages
-    Skip winget, mise, and Herdr installation on re-runs when packages are already present.
+    Skip winget and mise installation on re-runs when packages are already present.
 
 .NOTES
     Run from any PowerShell session (it elevates itself):
@@ -96,10 +96,14 @@ function Update-SessionPath {
     $machine = [Environment]::GetEnvironmentVariable("Path", "Machine")
     $user    = [Environment]::GetEnvironmentVariable("Path", "User")
     $env:PATH = (@($machine, $user) | Where-Object { $_ }) -join ';'
+    $misePaths = Join-Path $env:LOCALAPPDATA "dotfiles-mise\bin-paths"
+    if (Test-Path -LiteralPath $misePaths) {
+        $env:PATH = (@(Get-Content -LiteralPath $misePaths -Encoding UTF8) + $env:PATH) -join ';'
+    }
 }
 
 # --------------------------------------------------------------------------- 0. self-elevate
-# Machine-scoped MSI packages (e.g. Starship.Starship) require admin. Re-launch elevated if
+# Machine-scoped MSI packages (e.g. Python.Python.3.12) require admin. Re-launch elevated if
 # we aren't already, forwarding the original parameters, so the whole run is reproducible.
 if (-not (Test-Admin)) {
     Write-Step "Re-launching elevated (required for machine-scoped MSI packages)"
@@ -144,7 +148,7 @@ if ($SkipPackages) {
         Write-Warn "winget is not available — skipping package installation."
     } else {
         if (-not (Test-Admin)) {
-            Write-Warn "Not elevated: machine-scoped MSI packages (e.g. Starship.Starship) will trigger a UAC"
+            Write-Warn "Not elevated: machine-scoped MSI packages (e.g. Python.Python.3.12) will trigger a UAC"
             Write-Warn "prompt and won't install if it's declined. The verify step below reports what's missing."
         }
         winget import --import-file $manifest `
@@ -153,41 +157,6 @@ if ($SkipPackages) {
             --ignore-versions
         Update-SessionPath
         Write-Ok "Winget import complete; PATH refreshed for this session."
-    }
-}
-
-# --------------------------------------------------------------------------- 2b. Herdr
-if (Get-Command herdr -ErrorAction SilentlyContinue) {
-    Write-Ok "Already installed: herdr"
-} elseif ($SkipPackages) {
-    Write-Ok "SkipPackages set — skipping Herdr installation."
-} else {
-    Write-Step "Installing Herdr"
-    irm https://herdr.dev/install.ps1 | iex
-    Update-SessionPath
-    if (Get-Command herdr -ErrorAction SilentlyContinue) {
-        Write-Ok "Installed: herdr"
-    } else {
-        Write-Warn "Herdr was installed but is not on PATH. Open a new PowerShell session."
-    }
-}
-
-# --------------------------------------------------------------------------- 2c. glowm
-# glowm renders Mermaid through the Chrome package installed by the winget manifest.
-Write-Step "Installing glowm"
-if (-not (Get-Command go -ErrorAction SilentlyContinue)) {
-    Write-Warn "go not on PATH — skipping glowm. Re-run after the Go winget package is available."
-} else {
-    $glowmPath = Join-Path ((& go env GOPATH).Trim()) "bin\glowm.exe"
-    if (Test-Path $glowmPath) {
-        Write-Ok "Already installed: glowm"
-    } else {
-        & go install github.com/atani/glowm/cmd/glowm@latest
-        if ($LASTEXITCODE -eq 0 -and (Test-Path $glowmPath)) {
-            Write-Ok "Installed: glowm"
-        } else {
-            Write-Warn "Failed to install glowm. Re-run after resolving the Go error."
-        }
     }
 }
 
@@ -202,6 +171,27 @@ if ($SkipPackages) {
 } else {
     Write-Step "Installing locked mise tools"
     & (Join-Path $RepoRoot "windows\install-mise-tools.ps1") -RepoRoot $RepoRoot
+}
+Update-SessionPath
+
+# --------------------------------------------------------------------------- 3b. glowm
+# glowm renders Mermaid through the Chrome package installed by the winget manifest.
+Write-Step "Installing glowm"
+$glowmPath = $null
+if (-not (Get-Command go -ErrorAction SilentlyContinue)) {
+    Write-Warn "go not on PATH — skipping glowm. Re-run after the locked Go tool is available."
+} else {
+    $glowmPath = Join-Path ((& go env GOPATH).Trim()) "bin\glowm.exe"
+    if (Test-Path $glowmPath) {
+        Write-Ok "Already installed: glowm"
+    } else {
+        & go install github.com/atani/glowm/cmd/glowm@latest
+        if ($LASTEXITCODE -eq 0 -and (Test-Path $glowmPath)) {
+            Write-Ok "Installed: glowm"
+        } else {
+            Write-Warn "Failed to install glowm. Re-run after resolving the Go error."
+        }
+    }
 }
 
 # --------------------------------------------------------------------------- 4. symlinks
@@ -279,9 +269,8 @@ if (Test-Path $ppmEntry) {
 # --------------------------------------------------------------------------- 5. verify tools
 Write-Step "Verifying shell tools are on PATH"
 Update-SessionPath
-$misePaths = Join-Path $env:LOCALAPPDATA "dotfiles-mise\bin-paths"
-if (Test-Path -LiteralPath $misePaths) {
-    $env:PATH = (@(Get-Content -LiteralPath $misePaths -Encoding UTF8) + $env:PATH) -join ';'
+if ($glowmPath -and (Test-Path -LiteralPath $glowmPath)) {
+    $env:PATH = "$env:PATH;$(Split-Path -Parent $glowmPath)"
 }
 $critical = @("starship", "fzf", "zoxide", "git", "nvim", "eza", "bat", "psmux", "glowm", "herdr")
 $missing = @()

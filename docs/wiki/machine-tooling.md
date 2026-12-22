@@ -12,7 +12,9 @@ source_files:
   - setup-windows.ps1
   - sync-win.ps1
   - docs/package_management/ideas.md
-last_reviewed: 2026-12-17
+  - mise.toml
+  - mise.lock
+last_reviewed: 2026-12-22
 ---
 # Machine tooling comparison
 
@@ -62,17 +64,17 @@ machine.
 | `zsh` | Configured only; assumed available | Installed | Not provisioned | Native Windows uses PowerShell. |
 | `stow` | Installed | Installed | Not provisioned | Windows uses symlinks/copies instead. |
 | `tmux` / TPM | Installed | Installed | Not provisioned | Use WSL for tmux. |
-| Herdr | Installed | Installed | Installed | Homebrew on macOS, the official curl installer on Linux/WSL, and the official PowerShell installer on Windows. |
-| `starship`, `fzf` | Installed | Installed | Installed | Shared prompt behavior. |
+| Herdr | Installed | Installed | Installed | Homebrew on macOS; mise on Linux/WSL and Windows. |
+| `starship`, `fzf` | Installed | Installed | Installed | Shared prompt behavior; mise on Linux/WSL and Windows. |
 | `zoxide` | Homebrew | Locked by mise | Locked by mise | PowerShell caches initialization for the resolved binary. |
-| `bat`, `fd`, `ripgrep`, `eza`, `jq`, `tree`, `htop` | Installed | Installed | `bat`, `fd`, `ripgrep`, `eza`, `jq` installed; `tree` and `htop` not provisioned | Linux exposes Debian names as `bat` and `fd` links. |
-| `gh`, `lazygit` | Installed | Installed | Installed | Linux obtains both from upstream releases/repositories. |
-| `lazysql`, `htmlq`, `saml2aws`, `act`, `actionlint`, `dbmate` | Installed | Installed | Not provisioned | Linux uses GitHub releases/direct binary; two release assets are x86_64-only. |
-| `aws` | Installed | Installed | Installed | AWS CLI v2 is a direct Linux installer. |
-| `go` and Go tools | Installed | Installed | Go installed; shared Go tools not provisioned | Windows does not run the Unix shared Go-tools task. |
+| `bat`, `fd`, `ripgrep`, `eza`, `jq`, `tree`, `htop` | Installed | Installed | `bat`, `fd`, `ripgrep`, `eza`, `jq` installed; `tree` and `htop` not provisioned | Mise provides the canonical command names on Linux/WSL and Windows; tree and htop retain APT on Linux. |
+| `gh`, `lazygit` | Installed | Installed | Installed | Both are locked by mise on Linux/WSL and Windows. |
+| `lazysql`, `htmlq`, `saml2aws`, `act`, `actionlint`, `dbmate` | Installed | Installed | Not provisioned | Linux locks the release artifacts through mise; htmlq is x86_64-only. |
+| `aws` | Installed | Installed | Installed | AWS CLI v2 is locked by mise on Linux/WSL and Windows. |
+| `go` and Go tools | Installed | Installed | Go installed; shared Go tools not provisioned | Mise installs Go on Linux/WSL and Windows. Windows installs glowm separately. |
 | Node runtime | Node LTS via NVM | Node LTS via NVM | NVM for Windows only | Windows setup does **not** install a Node version. |
-| `pnpm`, `uv`, Python | Installed | Installed | Installed | macOS/Linux/WSL also install `pyenv`; native Windows uses winget Python. |
-| Neovim | Installed | Installed | Installed | Linux downloads the full latest release rather than APT Neovim. |
+| `pnpm`, `uv`, Python | Installed | Installed | Installed | Mise owns pnpm and uv on Linux/WSL and Windows. Python and pyenv keep their original installers. |
+| Neovim | Installed | Installed | Installed | Mise installs the full release, including its runtime, on Linux/WSL and Windows. |
 | Zed | Configured only | Configured only | Installed and configured | Windows copies settings; Unix Stow deploys them. |
 | Pi and Codex | npm global packages installed | Not provisioned | Configured only | Linux/WSL setup installs neither; Pi on Linux comes from its own installer outside this repository. Windows manifest has no Node runtime or global agent packages. |
 | OpenCode | Installed | Configured only | Not provisioned | Only macOS Brewfile installs OpenCode. |
@@ -112,10 +114,7 @@ macOS-exclusive; the parity matrix identifies their other implementations.
 - Base build and font dependencies: `wget`, `unzip`, `xz-utils`, `gpg`,
   `ca-certificates`, `build-essential`, and `fontconfig`.
 - Database support: `postgresql-client`, `sqitch`, and `libdbd-pg-perl`.
-- Linux release install behavior: latest Neovim is installed under `/opt` and linked to
-  `/usr/local/bin/nvim`; the older APT Neovim package is removed.
-- Linux installs Herdr, PNPM, UV, Starship, NVM, and AWS CLI through their upstream
-  installers rather than APT.
+- Linux locked release tools and Go are declared in [mise.toml](../../mise.toml). NVM keeps its upstream installer.
 - Linux installs a Rust toolchain with rustup (`--no-modify-path`) and builds
   [mdv](https://github.com/posaune0423/mdv) from source into `~/.local/bin`. Upstream
   ships no Linux binary, and its `install.sh` installs a macOS-only binary; APT `cargo` is
@@ -123,10 +122,7 @@ macOS-exclusive; the parity matrix identifies their other implementations.
 
 ### Linux-specific compatibility rules
 
-- `batcat` and `fdfind` are linked into `~/.local/bin` as `bat` and `fd`.
-- `htmlq` and `saml2aws` are only installed for `x86_64`, because their selected release
-  assets are x86_64-only. Other listed GitHub-release tools support the playbook’s
-  supported architectures when their upstream asset exists.
+- Mise provides `bat` and `fd` directly. `htmlq` remains x86_64-only. The other Linux locked tools have x64 and ARM64 artifact records.
 - WSL does not Stow SSH configuration: it creates a native `~/.ssh/config` with mode
   `0600`. All other Unix Stow packages remain shared.
 - The Unix playbook installs Nerd Fonts FiraCode and JetBrainsMono release `v3.2.1`.
@@ -140,10 +136,11 @@ macOS-exclusive; the parity matrix identifies their other implementations.
 
 | Group | Winget packages |
 | --- | --- |
-| Shell and terminal | PowerShell, Windows Terminal, psmux, Starship, FZF |
-| File and JSON tools | Eza, Bat, FD, Ripgrep, JQ |
-| Development | Git, GitHub CLI, Neovim, Go, Python 3.12, UV, NVM for Windows, PNPM, AWS CLI, Terraform, glowm |
-| Developer applications | Zed, DBeaver Community, Bruno, Google Chrome, Lazygit |
+| Shell and terminal | PowerShell, Windows Terminal |
+| Development | Git, Python 3.12, NVM for Windows |
+| Developer applications | Zed, DBeaver Community, Bruno, Google Chrome |
+
+The [mise manifest](../../mise.toml) declares the remaining native Windows CLI tools including psmux. Glowm is built with the locked Go toolchain.
 
 ### Deliberate Windows gaps
 
@@ -197,11 +194,11 @@ application separately on any machine where it is needed.
 
 | Runtime/tool | macOS | Debian/Ubuntu + WSL | Native Windows |
 | --- | --- | --- | --- |
-| Go | Current release downloaded only when absent | Current release downloaded only when absent | Winget Go |
+| Go | Current release downloaded only when absent | Mise | Mise |
 | Node | NVM plus current LTS | NVM plus current LTS | NVM for Windows, no Node version selected |
-| PNPM | Homebrew | Official installer | Winget |
-| Python | Homebrew Python 3.12, pyenv, and UV | APT `python3`/`pip`, pyenv, and UV | Winget Python 3.12 and UV |
-| pre-commit | Homebrew | User-level `pip3` install | Not provisioned |
+| PNPM | Homebrew | Mise | Mise |
+| Python | Homebrew Python 3.12, pyenv, and UV | APT `python3`/`pip`, pyenv, and mise UV | Winget Python 3.12 and mise UV |
+| pre-commit | Homebrew | Mise zipapp | Not provisioned |
 | Rust | Not provisioned | rustup minimal profile in `~/.cargo`, not added to `PATH` | Not provisioned |
 
 Shared Unix Go commands are `dlv`, `gcov2lcov`, `gofumpt`, `goimports`,
@@ -209,7 +206,7 @@ Shared Unix Go commands are `dlv`, `gcov2lcov`, `gofumpt`, `goimports`,
 `staticcheck`. Shared Unix npm globals are `agent-browser`, `corepack`, `typescript`,
 and `typescript-language-server`. macOS also installs `@earendil-works/pi-coding-agent`,
 `@openai/codex`, and `tree-sitter-cli` through npm; Linux installs tree-sitter from a
-GitHub release instead. Node 25 and later no longer bundle Corepack, so it is installed
+locked GitHub release instead. Node 25 and later no longer bundle Corepack, so it is installed
 explicitly and `corepack enable` creates the `pnpm` and `yarn` shims.
 Neither set is installed by the native Windows bootstrap.
 
@@ -227,7 +224,7 @@ Neither set is installed by the native Windows bootstrap.
   native default. `glowm-wezterm` temporarily selects glowm’s iTerm2 image path, which
   WezTerm supports; this is experimental, so use `glowm --pdf` if rendering fails.
 - **Neovim:** LazyVim bootstrapped by `lazy.nvim` on all three package-provisioned
-  platforms. On Linux the latest upstream release is required for its runtime tree.
+  platforms. Mise retains the upstream runtime tree on Linux and Windows.
 - **Starship:** one shared configuration shows OS/host, directory, Git, Python, Go,
   Node, the active Kubernetes context and namespace, and command duration. The OS/host
   display makes native Windows, WSL, and Unix sessions visually distinguishable.
@@ -269,9 +266,9 @@ The repository remains canonical, and Windows copies flow from it only.
 
 After a change, run the relevant setup path. The Unix playbook rejects unsupported
 operating systems and non-Debian Linux before provisioning, including tagged runs; setup
-dry-runs Stow and probes `zsh`, `stow`, `nvim`, and `pyenv` with `--version`, plus `tmux`
+dry-runs Stow and probes `zsh`, `stow`, `herdr`, `nvim`, and `pyenv` with `--version`, plus `tmux`
 with `-V`. Probes also run in Ansible check mode, aggregating all failures. Native Windows verifies
-`starship`, `fzf`, `zoxide`, `git`, `nvim`, `eza`, `bat`, `psmux`, and `glowm` after refreshing `PATH`. Before committing, run
+`starship`, `fzf`, `zoxide`, `git`, `nvim`, `eza`, `bat`, `psmux`, `glowm`, and `herdr` after refreshing `PATH`. Before committing, run
 `git diff --check`.
 
 ## 10. Installation source catalogue
@@ -310,20 +307,18 @@ which is deliberately version-independent across supported Debian/Ubuntu release
 | Group | APT package sources |
 | --- | --- |
 | Bootstrap/build | [curl](https://packages.debian.org/search?keywords=curl), [wget](https://packages.debian.org/search?keywords=wget), [unzip](https://packages.debian.org/search?keywords=unzip), [xz-utils](https://packages.debian.org/search?keywords=xz-utils), [gpg](https://packages.debian.org/search?keywords=gpg), [ca-certificates](https://packages.debian.org/search?keywords=ca-certificates), [build-essential](https://packages.debian.org/search?keywords=build-essential), [fontconfig](https://packages.debian.org/search?keywords=fontconfig) |
-| Shell and navigation | [stow](https://packages.debian.org/search?keywords=stow), [tmux](https://packages.debian.org/search?keywords=tmux), [bat](https://packages.debian.org/search?keywords=bat), [ripgrep](https://packages.debian.org/search?keywords=ripgrep), [fd-find](https://packages.debian.org/search?keywords=fd-find), [fzf](https://packages.debian.org/search?keywords=fzf), [jq](https://packages.debian.org/search?keywords=jq), [tree](https://packages.debian.org/search?keywords=tree), [htop](https://packages.debian.org/search?keywords=htop), [zsh](https://packages.debian.org/search?keywords=zsh) |
-| Database, development, and Mermaid rendering | [postgresql-client](https://packages.debian.org/search?keywords=postgresql-client), [pgformatter](https://packages.debian.org/search?keywords=pgformatter), [sqitch](https://packages.debian.org/search?keywords=sqitch), [libdbd-pg-perl](https://packages.debian.org/search?keywords=libdbd-pg-perl), [pass](https://packages.debian.org/search?keywords=pass), [git-crypt](https://packages.debian.org/search?keywords=git-crypt), [age](https://packages.debian.org/search?keywords=age), [sshpass](https://packages.debian.org/search?keywords=sshpass), [python3](https://packages.debian.org/search?keywords=python3), [python3-pip](https://packages.debian.org/search?keywords=python3-pip), [mpv](https://packages.debian.org/search?keywords=mpv), [chromium](https://packages.debian.org/search?keywords=chromium) on Debian, or [chromium-browser](https://packages.ubuntu.com/search?keywords=chromium-browser) on Ubuntu |
+| Shell and navigation | [stow](https://packages.debian.org/search?keywords=stow), [tmux](https://packages.debian.org/search?keywords=tmux), [tree](https://packages.debian.org/search?keywords=tree), [htop](https://packages.debian.org/search?keywords=htop), [zsh](https://packages.debian.org/search?keywords=zsh) |
+| Database, development, and Mermaid rendering | [postgresql-client](https://packages.debian.org/search?keywords=postgresql-client), [pgformatter](https://packages.debian.org/search?keywords=pgformatter), [sqitch](https://packages.debian.org/search?keywords=sqitch), [libdbd-pg-perl](https://packages.debian.org/search?keywords=libdbd-pg-perl), [pass](https://packages.debian.org/search?keywords=pass), [git-crypt](https://packages.debian.org/search?keywords=git-crypt), [sshpass](https://packages.debian.org/search?keywords=sshpass), [python3](https://packages.debian.org/search?keywords=python3), [python3-pip](https://packages.debian.org/search?keywords=python3-pip), [mpv](https://packages.debian.org/search?keywords=mpv), [chromium](https://packages.debian.org/search?keywords=chromium) on Debian, or [chromium-browser](https://packages.ubuntu.com/search?keywords=chromium-browser) on Ubuntu |
 
-### Linux/WSL: upstream installers and release assets
+### Linux/WSL and Windows: locked CLI releases
 
-These are not distribution packages. The linked page is the direct project repository,
-release page, or installer documentation used by the Ansible task.
+The [mise manifest](../../mise.toml) declares tools and platform filters. The [lockfile](../../mise.lock) records their versions, download URLs and checksums. For native Windows ARM64, some upstream packages use x64 binaries through emulation.
+
+### Linux/WSL: remaining upstream installers
 
 | Installer path | Tools and source links |
 | --- | --- |
-| Download/install script or official archive | [Go downloads](https://go.dev/dl/), [Herdr installer](https://herdr.dev/install.sh), [Starship installer](https://starship.rs/install.sh), [NVM installer](https://github.com/nvm-sh/nvm), [PNPM installer](https://pnpm.io/installation), [UV installer](https://docs.astral.sh/uv/getting-started/installation/), [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), [pre-commit](https://pre-commit.com/#install), [rustup](https://rustup.rs/), [Nerd Fonts releases](https://github.com/ryanoasis/nerd-fonts/releases) |
-| APT repository added by the playbook | [GitHub CLI Linux install source](https://github.com/cli/cli/blob/trunk/docs/install_linux.md), [eza Debian package source](https://github.com/eza-community/eza/blob/main/deb.asc) |
-| Latest GitHub release asset | [Neovim](https://github.com/neovim/neovim/releases/latest), [tree-sitter CLI](https://github.com/tree-sitter/tree-sitter/releases/latest), [Lazygit](https://github.com/jesseduffield/lazygit/releases/latest), [Lazysql](https://github.com/jorgerojas26/lazysql/releases/latest), [act](https://github.com/nektos/act/releases/latest), [actionlint](https://github.com/rhysd/actionlint/releases/latest), [htmlq](https://github.com/mgdm/htmlq/releases/latest), [saml2aws](https://github.com/Versent/saml2aws/releases/latest) |
-| Direct release binary | [dbmate](https://github.com/amacneil/dbmate/releases/latest) |
+| Download/install script or official archive | [NVM installer](https://github.com/nvm-sh/nvm), [rustup](https://rustup.rs/), [Nerd Fonts releases](https://github.com/ryanoasis/nerd-fonts/releases) |
 | `cargo install --git` | [mdv](https://github.com/posaune0423/mdv) |
 
 ### Shared Unix: Krew
@@ -356,10 +351,9 @@ installing.
 
 | Group | Winget manifest source links |
 | --- | --- |
-| Shell and terminal | [Microsoft.PowerShell](https://github.com/microsoft/winget-pkgs/search?q=Microsoft.PowerShell&type=code), [Microsoft.WindowsTerminal](https://github.com/microsoft/winget-pkgs/search?q=Microsoft.WindowsTerminal&type=code), [Starship.Starship](https://github.com/microsoft/winget-pkgs/search?q=Starship.Starship&type=code), [junegunn.fzf](https://github.com/microsoft/winget-pkgs/search?q=junegunn.fzf&type=code) |
-| File and JSON tools | [eza-community.eza](https://github.com/microsoft/winget-pkgs/search?q=eza-community.eza&type=code), [sharkdp.bat](https://github.com/microsoft/winget-pkgs/search?q=sharkdp.bat&type=code), [sharkdp.fd](https://github.com/microsoft/winget-pkgs/search?q=sharkdp.fd&type=code), [BurntSushi.ripgrep.MSVC](https://github.com/microsoft/winget-pkgs/search?q=BurntSushi.ripgrep.MSVC&type=code), [jqlang.jq](https://github.com/microsoft/winget-pkgs/search?q=jqlang.jq&type=code), [FiloSottile.age](https://github.com/microsoft/winget-pkgs/search?q=FiloSottile.age&type=code) |
-| Development | [Git.Git](https://github.com/microsoft/winget-pkgs/search?q=Git.Git&type=code), [GitHub.cli](https://github.com/microsoft/winget-pkgs/search?q=GitHub.cli&type=code), [Neovim.Neovim](https://github.com/microsoft/winget-pkgs/search?q=Neovim.Neovim&type=code), [GoLang.Go](https://github.com/microsoft/winget-pkgs/search?q=GoLang.Go&type=code), [Python.Python.3.12](https://github.com/microsoft/winget-pkgs/search?q=Python.Python.3.12&type=code), [astral-sh.uv](https://github.com/microsoft/winget-pkgs/search?q=astral-sh.uv&type=code), [CoreyButler.NVMforWindows](https://github.com/microsoft/winget-pkgs/search?q=CoreyButler.NVMforWindows&type=code), [pnpm.pnpm](https://github.com/microsoft/winget-pkgs/search?q=pnpm.pnpm&type=code), [Amazon.AWSCLI](https://github.com/microsoft/winget-pkgs/search?q=Amazon.AWSCLI&type=code), [Hashicorp.Terraform](https://github.com/microsoft/winget-pkgs/search?q=Hashicorp.Terraform&type=code) |
-| Developer applications | [Zed.Zed](https://github.com/microsoft/winget-pkgs/search?q=Zed.Zed&type=code), [DBeaver.DBeaver.Community](https://github.com/microsoft/winget-pkgs/search?q=DBeaver.DBeaver.Community&type=code), [Bruno.Bruno](https://github.com/microsoft/winget-pkgs/search?q=Bruno.Bruno&type=code), [Google.Chrome](https://github.com/microsoft/winget-pkgs/search?q=Google.Chrome&type=code), [JesseDuffield.lazygit](https://github.com/microsoft/winget-pkgs/search?q=JesseDuffield.lazygit&type=code) |
+| Shell and terminal | [Microsoft.PowerShell](https://github.com/microsoft/winget-pkgs/search?q=Microsoft.PowerShell&type=code), [Microsoft.WindowsTerminal](https://github.com/microsoft/winget-pkgs/search?q=Microsoft.WindowsTerminal&type=code) |
+| Development | [Git.Git](https://github.com/microsoft/winget-pkgs/search?q=Git.Git&type=code), [Python.Python.3.12](https://github.com/microsoft/winget-pkgs/search?q=Python.Python.3.12&type=code), [CoreyButler.NVMforWindows](https://github.com/microsoft/winget-pkgs/search?q=CoreyButler.NVMforWindows&type=code) |
+| Developer applications | [Zed.Zed](https://github.com/microsoft/winget-pkgs/search?q=Zed.Zed&type=code), [DBeaver.DBeaver.Community](https://github.com/microsoft/winget-pkgs/search?q=DBeaver.DBeaver.Community&type=code), [Bruno.Bruno](https://github.com/microsoft/winget-pkgs/search?q=Bruno.Bruno&type=code), [Google.Chrome](https://github.com/microsoft/winget-pkgs/search?q=Google.Chrome&type=code) |
 
 ### Configuration and plugin sources
 

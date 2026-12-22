@@ -1,2 +1,42 @@
 [tools]
+# Shared Linux/WSL and native Windows tools. macOS uses its existing package sources.
 "aqua:ajeetdsouza/zoxide" = { version = "0.11.0", os = ["linux", "windows"] }
+"aqua:FiloSottile/age" = { version = "1.4.0", os = ["linux", "windows"] }
+"aqua:sharkdp/bat" = { version = "0.27.0", os = ["linux", "windows"] }
+"aqua:sharkdp/fd" = { version = "10.5.2", os = ["linux", "windows"] }
+"aqua:junegunn/fzf" = { version = "0.76.0", os = ["linux", "windows"] }
+"aqua:cli/cli" = { version = "2.108.0", os = ["linux", "windows"] }
+"aqua:jqlang/jq" = { version = "1.8.2", os = ["linux", "windows"] }
+"aqua:jesseduffield/lazygit" = { version = "0.68.0", os = ["linux", "windows"] }
+"aqua:BurntSushi/ripgrep" = { version = "16.0.0", os = ["linux", "windows"] }
+"aqua:starship/starship" = { version = "1.28.1", os = ["linux", "windows"] }
+"aqua:astral-sh/uv" = { version = "0.14.0", os = ["linux", "windows"] }
+"aqua:neovim/neovim" = { version = "0.13.0", os = ["linux", "windows"] }
+"aqua:pnpm/pnpm" = { version = "12.30.1", os = ["linux", "windows"] }
+"aqua:herdrdev/herdr" = { version = "0.9.5", os = ["linux", "windows"] }
+go = { version = "1.27.5", os = ["linux", "windows"] }
+aws-cli = { version = "2.44.5", os = ["linux", "windows"] }
+
+# Linux/WSL-only tools.
+"aqua:nektos/act" = { version = "0.2.99", os = ["linux"] }
+"aqua:rhysd/actionlint" = { version = "1.7.12", os = ["linux"] }
+"aqua:amacneil/dbmate" = { version = "2.39.0", os = ["linux"] }
+"aqua:tree-sitter/tree-sitter" = { version = "0.27.3", os = ["linux"] }
+"aqua:mgdm/htmlq" = { version = "0.4.0", os = ["linux/x64"] }
+"aqua:Versent/saml2aws" = { version = "2.36.19", os = ["linux"] }
+"github:jorgerojas26/lazysql" = { version = "0.7.0", os = ["linux"] }
+"aqua:pre-commit/pre-commit" = { version = "4.7.0", os = ["linux"] }
+
+# Native Windows-only tools.
+"aqua:hashicorp/terraform" = { version = "1.17.3", os = ["windows"] }
+"github:marlocarlo/psmux" = { version = "3.4.0", os = ["windows"] }
+
+# Select the Windows x64 archive for both Windows architectures.
+[tools."github:eza-community/eza"]
+version = "0.23.5"
+os = ["linux", "windows"]
+[tools."github:eza-community/eza".platforms]
+linux-x64 = { asset_pattern = "eza_x86_64-unknown-linux-gnu.tar.gz" }
+linux-arm64 = { asset_pattern = "eza_aarch64-unknown-linux-gnu.tar.gz" }
+windows-x64 = { asset_pattern = "eza.exe_x86_64-pc-windows-gnu.tar.gz" }
+windows-arm64 = { asset_pattern = "eza.exe_x86_64-pc-windows-gnu.tar.gz" }

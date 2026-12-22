@@ -11,7 +11,7 @@ source_files:
   - pi/.pi/agent/settings.json
   - pi/.pi/agent/extensions/pi-lens.json
   - zed/.config/zed/settings.json
-last_reviewed: 2026-10-07
+last_reviewed: 2026-12-22
 ---
 # Windows synchronization
 
@@ -45,3 +45,5 @@ The app's generated copy replaces the [repository snapshot](../../herdr-app/.con
 ## Guidance
 
 Use `-SkipPi` or `-SkipZed` to synchronize one application. [`copy-ssh-from-windows.sh`](../../copy-ssh-from-windows.sh) is a separate one-way SSH import helper; it does not replace the Stow-managed SSH configuration.
+
+Native Windows CLI provisioning uses the shared mise manifest and lockfile from the canonical checkout, with installation and cache directories local to Windows. See [Windows provisioning](windows-provisioning.md).

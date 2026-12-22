@@ -199,15 +199,14 @@
 
 - name: Install Go tools
   ansible.builtin.command: "go install {{ item.module }}@latest"
+  vars:
+    go_tool_path: "{{ (mise_bin_paths.splitlines() + ['/usr/local/go/bin', ansible_facts.env.HOME ~ '/go/bin', ansible_facts.env.PATH]) | join(':') }}"
   environment:
-    PATH: "/usr/local/go/bin:{{ ansible_facts.env.HOME }}/go/bin:{{ ansible_facts.env.PATH }}"
+    PATH: "{{ go_tool_path }}"
   loop: "{{ go_tools }}"
   args:
     creates: "{{ ansible_facts.env.HOME }}/go/bin/{{ item.binary }}"
-  # Go was just installed to /usr/local/go in the Linux play and may not be on the controller
-  # PATH yet, so also probe that known location — otherwise these tools are silently skipped
-  # on a fresh host. (The task itself prepends /usr/local/go/bin to PATH via `environment`.)
   when:
-    - lookup('ansible.builtin.pipe', 'command -v go 2>/dev/null || (test -x /usr/local/go/bin/go && echo found) || true') | length > 0
-    - lookup('ansible.builtin.pipe', 'command -v ' ~ item.binary ~ ' 2>/dev/null || true') | length == 0
+    - lookup('ansible.builtin.pipe', 'PATH=' ~ (go_tool_path | quote) ~ ' command -v go 2>/dev/null || true') | length > 0
+    - lookup('ansible.builtin.pipe', 'PATH=' ~ (go_tool_path | quote) ~ ' command -v ' ~ item.binary ~ ' 2>/dev/null || true') | length == 0
   tags: [go]

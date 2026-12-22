@@ -123,13 +123,6 @@ export XDG_CONFIG_HOME="$HOME/.config"
 export XDG_DATA_HOME="$HOME/.local/share"
 export XDG_STATE_HOME="$HOME/.local/state"
 
-# Prefer zed when present (keeps prior behavior); fall back to nvim on hosts without zed (e.g. WSL/Linux).
-if command -v zed >/dev/null 2>&1; then
-  export EDITOR="zed --wait"
-elif command -v nvim >/dev/null 2>&1; then
-  export EDITOR="nvim"
-fi
-
 export PATH=$PATH:/usr/local/bin/python3
 if is_macos; then
   export PATH=/Library/Frameworks/Python.framework/Versions/3.13/bin:$PATH
@@ -168,21 +161,6 @@ fi
 [[ -f "$HOME/.homebrew.zshrc" ]] && source "$HOME/.homebrew.zshrc"
 
 source $HOME/.gdt.zshrc
-
-if [[ -n $_human_shell ]]; then
-  eval "$(fzf --zsh)"
-  eval "$(starship init zsh)"
-
-  ZSH_PLUGIN_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins"
-
-  if [[ -f "$ZSH_PLUGIN_DIR/zsh-autosuggestions/zsh-autosuggestions.zsh" ]]; then
-    source "$ZSH_PLUGIN_DIR/zsh-autosuggestions/zsh-autosuggestions.zsh"
-  fi
-
-  if [[ -f "$ZSH_PLUGIN_DIR/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]]; then
-    source "$ZSH_PLUGIN_DIR/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
-  fi
-fi
 
 # >>> forge initialize >>>
 # !! Contents within this block are managed by 'forge zsh setup' !!
@@ -259,6 +237,28 @@ if is_linux && [[ -r "$XDG_DATA_HOME/dotfiles-mise/bin-paths" ]]; then
   typeset -U path
   path=("${(@f)$(<"$XDG_DATA_HOME/dotfiles-mise/bin-paths")}" $path)
 fi
+# Prefer zed when present (keeps prior behavior); fall back to nvim on hosts without zed (e.g. WSL/Linux).
+if command -v zed >/dev/null 2>&1; then
+  export EDITOR="zed --wait"
+elif command -v nvim >/dev/null 2>&1; then
+  export EDITOR="nvim"
+fi
+
+if [[ -n $_human_shell ]]; then
+  eval "$(fzf --zsh)"
+  eval "$(starship init zsh)"
+
+  ZSH_PLUGIN_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins"
+
+  if [[ -f "$ZSH_PLUGIN_DIR/zsh-autosuggestions/zsh-autosuggestions.zsh" ]]; then
+    source "$ZSH_PLUGIN_DIR/zsh-autosuggestions/zsh-autosuggestions.zsh"
+  fi
+
+  if [[ -f "$ZSH_PLUGIN_DIR/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]]; then
+    source "$ZSH_PLUGIN_DIR/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+  fi
+fi
+
 if [[ -n $_human_shell ]]; then
   eval "$(zoxide init zsh --cmd cd)"
 fi

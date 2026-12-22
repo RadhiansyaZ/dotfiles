@@ -2,6 +2,8 @@
   hosts: localhost
   connection: local
   gather_facts: false
+  vars_files:
+    - ../../ansible/group_vars/all.yml
   vars:
     ansible_facts:
       system: "{{ lookup('env', 'SETUP_VERIFY_SYSTEM') }}"
