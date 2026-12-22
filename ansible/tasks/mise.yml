@@ -1,8 +1,7 @@
 - name: Install locked dotfiles tools
   vars:
-    mise_root: "{{ ansible_facts.env.HOME }}/.local/share/dotfiles-mise"
     mise_bootstrap: "{{ lookup('ansible.builtin.file', dotfiles_dir ~ '/mise-bootstrap.json') | from_json }}"
-    mise_platform: "linux-{{ linux_ts_arch }}"
+    mise_platform: "linux-{{ linux_mise_arch }}"
   module_defaults:
     ansible.builtin.command:
       chdir: "{{ mise_root }}"
@@ -33,19 +32,25 @@
       ansible.builtin.command:
         argv: ["{{ mise_root }}/mise", install, --locked]
       register: mise_install
-      changed_when: "'already installed' not in mise_install.stderr or 'installed 0 tools' not in mise_install.stderr"
+      changed_when: "'all tools are installed' not in (mise_install.stdout + mise_install.stderr)"
       when: not ansible_check_mode
 
     - name: Read installed tool directories for the shell
       ansible.builtin.command:
         argv: ["{{ mise_root }}/mise", bin-paths]
-      register: mise_bin_paths
+      register: mise_bin_paths_result
       changed_when: false
       when: not ansible_check_mode
 
     - name: Save installed tool directories for fresh shells
       ansible.builtin.copy:
-        content: "{{ mise_bin_paths.stdout ~ '\n' }}"
+        content: "{{ mise_bin_paths_result.stdout ~ '\n' }}"
         dest: "{{ mise_root }}/bin-paths"
         mode: "0644"
+      when: not ansible_check_mode
+
+    - name: Make installed tools available to subsequent setup tasks
+      ansible.builtin.set_fact:
+        mise_bin_paths: "{{ mise_bin_paths_result.stdout }}"
+        dotfiles_path: "{{ (mise_bin_paths_result.stdout_lines + [ansible_facts.env.PATH]) | join(':') }}"
       when: not ansible_check_mode

@@ -30,3 +30,8 @@ This is an append-only, chronological record of significant wiki maintenance. It
 - Reconciled documentation for current-tree privacy cleanup, one-way canonical Windows settings copies, cross-platform WezTerm configuration delivery, Stow conflict handling, Unix-only Krew, critical-command verification, and removed legacy helper scripts.
 - Corrected the WezTerm description: the shared configuration does not declare a `Ctrl-A` leader; tmux and psmux use `Ctrl-A` as their prefix.
 - Native Windows PowerShell parsing and explicit-config WezTerm loading passed through WSL interop. Native Unix application loading and live provisioning remain unexecuted.
+
+## [2026-12-22] maintenance | Expanded mise CLI provisioning
+
+- Consolidated supported developer CLI releases into the shared manifest and lockfile for Debian-family Linux, WSL, and native Windows.
+- Validated locked installation and repeat runs in disposable Debian WSL and Windows directories on x64, with shell initialization and Go-tool builds. Checked artifact coverage for ARM64.

@@ -12,6 +12,7 @@ COMMAND_VERSION_FLAGS = {
     "zsh": "--version",
     "stow": "--version",
     "tmux": "-V",
+    "herdr": "--version",
     "nvim": "--version",
     "pyenv": "--version",
 }
@@ -117,6 +118,22 @@ class SetupVerificationTests(unittest.TestCase):
                     )
                     self.assertNotIn("Critical command verification failed", output)
 
+    def test_saved_mise_paths_are_used_before_inherited_path(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            home, package_root, bin_dir, log = self.create_fixture(Path(temp_dir))
+            mise_root = home / ".local/share/dotfiles-mise"
+            managed_bin = mise_root / "data/installs/test/bin"
+            managed_bin.mkdir(parents=True)
+            (mise_root / "bin-paths").write_text(f"{managed_bin}\n", encoding="utf-8")
+            for command in ("nvim", "herdr"):
+                shutil.copy2(bin_dir / command, managed_bin / command)
+                (bin_dir / command).write_text("#!/bin/sh\nexit 23\n", encoding="utf-8")
+
+            result = self.run_fixture(home, package_root, bin_dir, log, check=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("nvim:--version", log.read_text(encoding="utf-8"))
+            self.assertIn("herdr:--version", log.read_text(encoding="utf-8"))
+
     def test_tmux_probe_uses_supported_version_flag(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             home, package_root, bin_dir, log = self.create_fixture(Path(temp_dir))
@@ -178,7 +195,7 @@ class SetupVerificationTests(unittest.TestCase):
             self.assertIn("nvim (rc=127)", output)
             self.assertEqual(
                 log.read_text(encoding="utf-8").splitlines(),
-                ["stow:--version", "tmux:-V", "pyenv:--version"],
+                ["stow:--version", "tmux:-V", "herdr:--version", "pyenv:--version"],
             )
             self.assertEqual(output.count("FAILED!"), 1, output)
 

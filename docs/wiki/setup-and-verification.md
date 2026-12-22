@@ -11,7 +11,7 @@ source_files:
   - mise-bootstrap.json
   - ansible/group_vars/all.yml
   - docs/wiki/machine-tooling.md
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-22
 ---
 # Setup and verification
 
@@ -19,9 +19,9 @@ Run [`./setup.sh`](../../setup.sh) as a normal user on macOS, Debian/Ubuntu, or 
 
 ## Verification
 
-The Unix playbook supports Darwin and Debian-family Linux. It rejects other operating systems and non-Debian Linux before provisioning, including tagged runs. Setup dry-runs Stow, then probes `zsh`, `stow`, `herdr`, `nvim`, and `pyenv` with `--version`, and `tmux` with `-V`. These non-mutating probes also run in Ansible check mode; one final failure reports every missing command and each failed probe's diagnostic. Manually check with `command -v zsh stow tmux herdr nvim pyenv`. Native Windows setup installs Herdr through its official PowerShell installer and reports shell-tool availability; manually use `Get-Command starship, fzf, zoxide, git, nvim, eza, bat, psmux, glowm, herdr` from PowerShell. In WezTerm, run `glowm-wezterm <file.md>` against a file containing Mermaid and use `glowm --pdf <file.md>` as the fallback. The cross-platform, difference-first tooling inventory is [machine tooling comparison](machine-tooling.md).
+The Unix playbook supports Darwin and Debian-family Linux. It rejects other operating systems and non-Debian Linux before provisioning, including tagged runs. Setup dry-runs Stow, then probes `zsh`, `stow`, `herdr`, `nvim`, and `pyenv` with `--version`, and `tmux` with `-V`. These non-mutating probes also run in Ansible check mode; one final failure reports every missing command and each failed probe's diagnostic. Manually check with `command -v zsh stow tmux herdr nvim pyenv`. Native Windows setup installs locked CLI tools through mise and reports shell-tool availability; manually use `Get-Command starship, fzf, zoxide, git, nvim, eza, bat, psmux, glowm, herdr` from PowerShell. In WezTerm, run `glowm-wezterm <file.md>` against a file containing Mermaid and use `glowm --pdf <file.md>` as the fallback. The cross-platform, difference-first tooling inventory is [machine tooling comparison](machine-tooling.md).
 
-The [locked CLI rollout and verification steps](../../README.md#locked-cli-tools) cover mise on Debian/Ubuntu, WSL, and native Windows. Setup checks the mise executable against the pinned release checksums in [mise-bootstrap.json](../../mise-bootstrap.json), then uses the locked artifact for each platform. Check both the zoxide version and resolved executable path in a fresh shell.
+The [locked CLI rollout and verification steps](../../README.md#locked-cli-tools) cover mise on Debian/Ubuntu, WSL, and native Windows. Setup checks the mise executable against the pinned release checksums in [mise-bootstrap.json](../../mise-bootstrap.json), then uses the locked artifact for each platform. Check the version and resolved executable path of managed tools in a fresh shell. On Linux, verification prepends the saved mise directories even before a new Zsh session.
 
 After updating and launching the Windows Herdr desktop app, follow the [manual guide refresh](synchronization.md#herdr-app-guide-snapshot) to update its snapshot from WSL.
 
@@ -40,4 +40,4 @@ For configured regular-file conflicts, Ansible preserves the file at `<target>.p
 
 ## Constraints
 
-Do not run `./setup.sh` with `sudo`. On macOS, Homebrew installs Herdr; on Debian/Ubuntu and WSL, setup uses Herdr's official shell installer when it is absent. On native Windows, setup uses Herdr's official PowerShell installer unless `-SkipPackages` is set. On macOS, Debian/Ubuntu, and WSL, shared tasks provision Krew from its matching latest-release archive after checking for Git and an existing executable installation. The task removes temporary extraction files even when installation fails. Krew requires externally installed `kubectl` v1.12+ for use; setup does not install kubectl or Krew on native Windows. Krew is not part of the final critical-command probes. On Linux and WSL, setup detects commands before invoking upstream or release installers, so existing tools are not upgraded. Use the relevant setup path or targeted Ansible tags after provisioning changes. Third-party agent skills are restored from the tracked lockfile; add a local skill only after explicitly allowlisting it in `agents/.agents/skills/.gitignore`.
+Do not run `./setup.sh` with `sudo`. On macOS, Homebrew installs Herdr. On Debian/Ubuntu, WSL, and native Windows, mise installs Herdr with the other locked CLI tools. On macOS, Debian/Ubuntu, and WSL, shared tasks provision Krew from its matching latest-release archive after checking for Git and an existing executable installation. The task removes temporary extraction files even when installation fails. Krew requires externally installed `kubectl` v1.12+ for use; setup does not install kubectl or Krew on native Windows. Krew is not part of the final critical-command probes. On Linux and WSL, remaining upstream installers check for existing commands; mise installs the pinned versions. Use the relevant setup path or targeted Ansible tags after provisioning changes. Third-party agent skills are restored from the tracked lockfile; add a local skill only after explicitly allowlisting it in `agents/.agents/skills/.gitignore`.

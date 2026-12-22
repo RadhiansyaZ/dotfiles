@@ -2,6 +2,79 @@
 
 lockfile_version = 5
 
+[[tools."aqua:BurntSushi/ripgrep"]]
+version = "16.0.0"
+backend = "aqua:BurntSushi/ripgrep"
+specifiers = ["16.0.0"]
+
+[tools."aqua:BurntSushi/ripgrep"."platforms.linux-arm64"]
+checksum = "sha256:0b0bddcfaf42be1f3c56bf929d70defd1a2d96f2577aecbd7029a3734ddb4740"
+url = "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/BurntSushi/ripgrep/releases/assets/780739969"
+provenance = "github-attestations"
+
+[tools."aqua:BurntSushi/ripgrep"."platforms.linux-x64"]
+checksum = "sha256:165451eaf35f977c0bd6cff1fb93e4fcce0ebd87e90a4b5e976507baf50f4a03"
+url = "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/BurntSushi/ripgrep/releases/assets/780739448"
+provenance = "github-attestations"
+
+[tools."aqua:BurntSushi/ripgrep"."platforms.windows-arm64"]
+checksum = "sha256:f418ae83e63046a94a7b5f3a44bf3a169f66e689164856ecee02547131c73931"
+url = "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/BurntSushi/ripgrep/releases/assets/780739355"
+provenance = "github-attestations"
+
+[tools."aqua:BurntSushi/ripgrep"."platforms.windows-x64"]
+checksum = "sha256:f418ae83e63046a94a7b5f3a44bf3a169f66e689164856ecee02547131c73931"
+url = "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/BurntSushi/ripgrep/releases/assets/780739355"
+provenance = "github-attestations"
+
+[[tools."aqua:FiloSottile/age"]]
+version = "1.4.0"
+backend = "aqua:FiloSottile/age"
+specifiers = ["1.4.0"]
+
+[tools."aqua:FiloSottile/age"."platforms.linux-arm64"]
+checksum = "sha256:2d6f8a8c3eb30f365103993601a71fce71e57eeccf6a4c43c42192f899eab436"
+url = "https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/FiloSottile/age/releases/assets/817765393"
+provenance = "github-attestations"
+
+[tools."aqua:FiloSottile/age"."platforms.linux-x64"]
+checksum = "sha256:63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd"
+url = "https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz"
+url_api = "https://api.github.com/repos/FiloSottile/age/releases/assets/817765289"
+provenance = "github-attestations"
+
+[tools."aqua:FiloSottile/age"."platforms.windows-arm64"]
+checksum = "sha256:127128b0b996b289f83515cf623665c720260cbfbb3546fbf5954e5f50b7b45f"
+url = "https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-windows-amd64.zip"
+url_api = "https://api.github.com/repos/FiloSottile/age/releases/assets/817765409"
+provenance = "github-attestations"
+
+[tools."aqua:FiloSottile/age"."platforms.windows-x64"]
+checksum = "sha256:127128b0b996b289f83515cf623665c720260cbfbb3546fbf5954e5f50b7b45f"
+url = "https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-windows-amd64.zip"
+url_api = "https://api.github.com/repos/FiloSottile/age/releases/assets/817765409"
+provenance = "github-attestations"
+
+[[tools."aqua:Versent/saml2aws"]]
+version = "2.36.19"
+backend = "aqua:Versent/saml2aws"
+specifiers = ["2.36.19"]
+
+[tools."aqua:Versent/saml2aws"."platforms.linux-arm64"]
+checksum = "sha256:b62424836c8ebd41dca312f3385a7ed552b48dafd4c49d47f62bbef428633255"
+url = "https://github.com/Versent/saml2aws/releases/download/v2.36.19/saml2aws_2.36.19_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/Versent/saml2aws/releases/assets/237266011"
+
+[tools."aqua:Versent/saml2aws"."platforms.linux-x64"]
+checksum = "sha256:891f7d0eb89bb3000aca72f70ef244ea5f24894f33b24143203caa528555ad7f"
+url = "https://github.com/Versent/saml2aws/releases/download/v2.36.19/saml2aws_2.36.19_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/Versent/saml2aws/releases/assets/237266006"
+
 [[tools."aqua:ajeetdsouza/zoxide"]]
 version = "0.11.0"
 backend = "aqua:ajeetdsouza/zoxide"
@@ -30,3 +103,554 @@ checksum = "sha256:cfc6e70f4daa794502023f90eb810756e678e90c7c98d8b95e55c26daa25c
 checksum_source = "mise-versions"
 url = "https://github.com/ajeetdsouza/zoxide/releases/download/v0.11.0/zoxide-0.11.0-x86_64-pc-windows-msvc.zip"
 url_api = "https://api.github.com/repos/ajeetdsouza/zoxide/releases/assets/826645465"
+
+[[tools."aqua:amacneil/dbmate"]]
+version = "2.39.0"
+backend = "aqua:amacneil/dbmate"
+specifiers = ["2.39.0"]
+
+[tools."aqua:amacneil/dbmate"."platforms.linux-arm64"]
+checksum = "sha256:288dab6e030e1269094fae9a0fd10a54e0b1271abe267ae09e700962fa4f60f3"
+checksum_source = "mise-versions"
+url = "https://github.com/amacneil/dbmate/releases/download/v2.39.0/dbmate-linux-arm64"
+url_api = "https://api.github.com/repos/amacneil/dbmate/releases/assets/853621740"
+
+[tools."aqua:amacneil/dbmate"."platforms.linux-x64"]
+checksum = "sha256:a11ed8783821c7b43bb00b5e9a25ff01114826576077c496907830d691ed7b5c"
+checksum_source = "mise-versions"
+url = "https://github.com/amacneil/dbmate/releases/download/v2.39.0/dbmate-linux-amd64"
+url_api = "https://api.github.com/repos/amacneil/dbmate/releases/assets/853624497"
+
+[[tools."aqua:astral-sh/uv"]]
+version = "0.14.0"
+backend = "aqua:astral-sh/uv"
+specifiers = ["0.14.0"]
+
+[tools."aqua:astral-sh/uv"."platforms.linux-arm64"]
+checksum = "sha256:8c02faed8eca1fba99194a9ee56c4795ff78d894bb28559cc2898257d7a88fef"
+url = "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/898257719"
+provenance = "github-attestations"
+
+[tools."aqua:astral-sh/uv"."platforms.linux-x64"]
+checksum = "sha256:5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9"
+url = "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/898258101"
+provenance = "github-attestations"
+
+[tools."aqua:astral-sh/uv"."platforms.windows-arm64"]
+checksum = "sha256:4599e5fcab7f4eb1c1524c2ead0a95f825971b5d32015cdc22477193b4b7e27f"
+url = "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/898258082"
+provenance = "github-attestations"
+
+[tools."aqua:astral-sh/uv"."platforms.windows-x64"]
+checksum = "sha256:4599e5fcab7f4eb1c1524c2ead0a95f825971b5d32015cdc22477193b4b7e27f"
+url = "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/898258082"
+provenance = "github-attestations"
+
+[[tools."aqua:cli/cli"]]
+version = "2.108.0"
+backend = "aqua:cli/cli"
+specifiers = ["2.108.0"]
+
+[tools."aqua:cli/cli"."platforms.linux-arm64"]
+checksum = "sha256:46bb1b078dc84ce817b6a14dc1eeb3e1d7c7e6c16f61a84b73ed8a2f4466df02"
+url = "https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/892606301"
+provenance = "github-attestations"
+
+[tools."aqua:cli/cli"."platforms.linux-x64"]
+checksum = "sha256:09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e"
+url = "https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/892606262"
+provenance = "github-attestations"
+
+[tools."aqua:cli/cli"."platforms.windows-arm64"]
+checksum = "sha256:b5c83ab9c836e89ebbe779902495565903b9eddf98688c7bf4af8898693c087e"
+url = "https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_windows_arm64.zip"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/892606645"
+provenance = "github-attestations"
+
+[tools."aqua:cli/cli"."platforms.windows-x64"]
+checksum = "sha256:fbf16c540c4c167fd0b55da15e52cd62ee47a36bdb54e3092583699eff301ef7"
+url = "https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_windows_amd64.zip"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/892606619"
+provenance = "github-attestations"
+
+[[tools."aqua:hashicorp/terraform"]]
+version = "1.17.3"
+backend = "aqua:hashicorp/terraform"
+specifiers = ["1.17.3"]
+
+[tools."aqua:hashicorp/terraform"."platforms.windows-arm64"]
+checksum = "sha256:c0479d8ce1292f3b49c44461ebf0e161cd0f5552518212be3dd02ab6be754e1f"
+url = "https://releases.hashicorp.com/terraform/1.17.3/terraform_1.17.3_windows_arm64.zip"
+
+[tools."aqua:hashicorp/terraform"."platforms.windows-x64"]
+checksum = "sha256:21755094fca331f6e29c07f8cb43fbf2827416ed35798eea32fcf6dade10b1b9"
+url = "https://releases.hashicorp.com/terraform/1.17.3/terraform_1.17.3_windows_amd64.zip"
+
+[[tools."aqua:herdrdev/herdr"]]
+version = "0.9.5"
+backend = "aqua:herdrdev/herdr"
+specifiers = ["0.9.5"]
+
+[tools."aqua:herdrdev/herdr"."platforms.linux-arm64"]
+checksum = "sha256:17d7536f2da50859523680ef279dffcac8e4a235f4e46fe8da6c2ec44141897c"
+checksum_source = "mise-versions"
+url = "https://github.com/herdrdev/herdr/releases/download/v0.9.5/herdr-linux-aarch64"
+url_api = "https://api.github.com/repos/herdrdev/herdr/releases/assets/640898231"
+
+[tools."aqua:herdrdev/herdr"."platforms.linux-x64"]
+checksum = "sha256:14d9e8bc8b4a9e0118d77c32266f76d461f09b40342eb23752960bd89f59929d"
+checksum_source = "mise-versions"
+url = "https://github.com/herdrdev/herdr/releases/download/v0.9.5/herdr-linux-x86_64"
+url_api = "https://api.github.com/repos/herdrdev/herdr/releases/assets/640898235"
+
+[tools."aqua:herdrdev/herdr"."platforms.windows-arm64"]
+checksum = "sha256:d2c6c9c971c43a0bfdde8c692a9a1a7a45c3e4807cd01ae45662b4734fac1cbf"
+checksum_source = "mise-versions"
+url = "https://github.com/herdrdev/herdr/releases/download/v0.9.5/herdr-windows-x86_64.zip"
+url_api = "https://api.github.com/repos/herdrdev/herdr/releases/assets/640898234"
+
+[tools."aqua:herdrdev/herdr"."platforms.windows-x64"]
+checksum = "sha256:d2c6c9c971c43a0bfdde8c692a9a1a7a45c3e4807cd01ae45662b4734fac1cbf"
+checksum_source = "mise-versions"
+url = "https://github.com/herdrdev/herdr/releases/download/v0.9.5/herdr-windows-x86_64.zip"
+url_api = "https://api.github.com/repos/herdrdev/herdr/releases/assets/640898234"
+
+[[tools."aqua:jesseduffield/lazygit"]]
+version = "0.68.0"
+backend = "aqua:jesseduffield/lazygit"
+specifiers = ["0.68.0"]
+
+[tools."aqua:jesseduffield/lazygit"."platforms.linux-arm64"]
+checksum = "sha256:13b33efd07da18bb72728c794aafbcd5a5f6dd21ad427a235e4edf161660ccce"
+checksum_source = "mise-versions"
+url = "https://github.com/jesseduffield/lazygit/releases/download/v0.68.0/lazygit_0.68.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/jesseduffield/lazygit/releases/assets/870635471"
+
+[tools."aqua:jesseduffield/lazygit"."platforms.linux-x64"]
+checksum = "sha256:a6d8b2b1e193f5a51cd69d7f33009d38842e57740a38099deb0a2865cd7c58a4"
+checksum_source = "mise-versions"
+url = "https://github.com/jesseduffield/lazygit/releases/download/v0.68.0/lazygit_0.68.0_linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/jesseduffield/lazygit/releases/assets/870635625"
+
+[tools."aqua:jesseduffield/lazygit"."platforms.windows-arm64"]
+checksum = "sha256:842765e15b6fd4ac6460a689db2569bb3d051bdd59ce31742c8ff54e816804b0"
+checksum_source = "mise-versions"
+url = "https://github.com/jesseduffield/lazygit/releases/download/v0.68.0/lazygit_0.68.0_windows_arm64.zip"
+url_api = "https://api.github.com/repos/jesseduffield/lazygit/releases/assets/870635478"
+
+[tools."aqua:jesseduffield/lazygit"."platforms.windows-x64"]
+checksum = "sha256:b8268b59245b7c78267137000194ff23c9072c9d7797689b82f8c7f67e1687b8"
+checksum_source = "mise-versions"
+url = "https://github.com/jesseduffield/lazygit/releases/download/v0.68.0/lazygit_0.68.0_windows_x86_64.zip"
+url_api = "https://api.github.com/repos/jesseduffield/lazygit/releases/assets/870635618"
+
+[[tools."aqua:jqlang/jq"]]
+version = "1.8.2"
+backend = "aqua:jqlang/jq"
+specifiers = ["1.8.2"]
+
+[tools."aqua:jqlang/jq"."platforms.linux-arm64"]
+checksum = "sha256:8b85c817833814ddca00a144c33705546355afccf0cf39b188f3cdb48b852309"
+url = "https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-linux-arm64"
+url_api = "https://api.github.com/repos/jqlang/jq/releases/assets/453012756"
+provenance = "github-attestations"
+
+[tools."aqua:jqlang/jq"."platforms.linux-x64"]
+checksum = "sha256:b1c22172dd303f3be49e935aa56aa48a8b7a46e0bc838b4997d3bb451495870f"
+url = "https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-linux-amd64"
+url_api = "https://api.github.com/repos/jqlang/jq/releases/assets/453012752"
+provenance = "github-attestations"
+
+[tools."aqua:jqlang/jq"."platforms.windows-arm64"]
+checksum = "sha256:a6fc67fedaf9128a3309a1e2ebb8b986aeccf70122ee46d2cb4849e423f0c627"
+url = "https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-windows-amd64.exe"
+url_api = "https://api.github.com/repos/jqlang/jq/releases/assets/453012788"
+provenance = "github-attestations"
+
+[tools."aqua:jqlang/jq"."platforms.windows-x64"]
+checksum = "sha256:a6fc67fedaf9128a3309a1e2ebb8b986aeccf70122ee46d2cb4849e423f0c627"
+url = "https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-windows-amd64.exe"
+url_api = "https://api.github.com/repos/jqlang/jq/releases/assets/453012788"
+provenance = "github-attestations"
+
+[[tools."aqua:junegunn/fzf"]]
+version = "0.76.0"
+backend = "aqua:junegunn/fzf"
+specifiers = ["0.76.0"]
+
+[tools."aqua:junegunn/fzf"."platforms.linux-arm64"]
+checksum = "sha256:1c392676742a34bbadbfd8d8b5223836016a6da9afdc35e6785e32d57d5e85b4"
+checksum_source = "mise-versions"
+url = "https://github.com/junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/junegunn/fzf/releases/assets/879720977"
+
+[tools."aqua:junegunn/fzf"."platforms.linux-x64"]
+checksum = "sha256:7eb7b8db41cd3d996979cc816e79221613aa841ab895943b4156fca44177d4a5"
+checksum_source = "mise-versions"
+url = "https://github.com/junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/junegunn/fzf/releases/assets/879721166"
+
+[tools."aqua:junegunn/fzf"."platforms.windows-arm64"]
+checksum = "sha256:5d72b6b1678d49466dc694ac4f6937bdbf92abbcb6dbc7671c2c93d9ec912ca6"
+checksum_source = "mise-versions"
+url = "https://github.com/junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-windows_arm64.zip"
+url_api = "https://api.github.com/repos/junegunn/fzf/releases/assets/879721064"
+
+[tools."aqua:junegunn/fzf"."platforms.windows-x64"]
+checksum = "sha256:5d6a8aa923a912ca29e06e954387f7fae12db33e65d8b3600e370c2657763c42"
+checksum_source = "mise-versions"
+url = "https://github.com/junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-windows_amd64.zip"
+url_api = "https://api.github.com/repos/junegunn/fzf/releases/assets/879720970"
+
+[[tools."aqua:mgdm/htmlq"]]
+version = "0.4.0"
+backend = "aqua:mgdm/htmlq"
+specifiers = ["0.4.0"]
+
+[tools."aqua:mgdm/htmlq"."platforms.linux-x64"]
+checksum = "sha256:4f63c8d9d835aa1f18f472da2eb5fc88295ede6aebcc7949fd428403707fc74a"
+url = "https://github.com/mgdm/htmlq/releases/download/v0.4.0/htmlq-x86_64-linux.tar.gz"
+url_api = "https://api.github.com/repos/mgdm/htmlq/releases/assets/53128274"
+
+[[tools."aqua:nektos/act"]]
+version = "0.2.99"
+backend = "aqua:nektos/act"
+specifiers = ["0.2.99"]
+
+[tools."aqua:nektos/act"."platforms.linux-arm64"]
+checksum = "sha256:e7544abd0d74a06fd63a158a45c0f935c54a3f8759bf4c615034b1eb66d3a950"
+url = "https://github.com/nektos/act/releases/download/v0.2.99/act_Linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/nektos/act/releases/assets/802523676"
+provenance = "github-attestations"
+
+[tools."aqua:nektos/act"."platforms.linux-x64"]
+checksum = "sha256:244abf6b011257ae959be907d618a8243863991020190c9107e151b545e32cdd"
+url = "https://github.com/nektos/act/releases/download/v0.2.99/act_Linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/nektos/act/releases/assets/802523673"
+provenance = "github-attestations"
+
+[[tools."aqua:neovim/neovim"]]
+version = "0.13.0"
+backend = "aqua:neovim/neovim"
+specifiers = ["0.13.0"]
+
+[tools."aqua:neovim/neovim"."platforms.linux-arm64"]
+checksum = "sha256:2b7008f7f7dbf794b5d9e9a21422d629b4e46df98954b67eca1e0700c21f98b8"
+checksum_source = "mise-versions"
+url = "https://github.com/neovim/neovim/releases/download/v0.13.0/nvim-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/neovim/neovim/releases/assets/856500101"
+
+[tools."aqua:neovim/neovim"."platforms.linux-x64"]
+checksum = "sha256:c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0"
+checksum_source = "mise-versions"
+url = "https://github.com/neovim/neovim/releases/download/v0.13.0/nvim-linux-x86_64.tar.gz"
+url_api = "https://api.github.com/repos/neovim/neovim/releases/assets/856500097"
+
+[tools."aqua:neovim/neovim"."platforms.windows-arm64"]
+checksum = "sha256:9d740f043722c2c400d36d8ca3fd2e56b8b4438c2dc52e4070111a91194537b8"
+checksum_source = "mise-versions"
+url = "https://github.com/neovim/neovim/releases/download/v0.13.0/nvim-win64.zip"
+url_api = "https://api.github.com/repos/neovim/neovim/releases/assets/856500203"
+
+[tools."aqua:neovim/neovim"."platforms.windows-x64"]
+checksum = "sha256:9d740f043722c2c400d36d8ca3fd2e56b8b4438c2dc52e4070111a91194537b8"
+checksum_source = "mise-versions"
+url = "https://github.com/neovim/neovim/releases/download/v0.13.0/nvim-win64.zip"
+url_api = "https://api.github.com/repos/neovim/neovim/releases/assets/856500203"
+
+[[tools."aqua:pnpm/pnpm"]]
+version = "12.30.1"
+backend = "aqua:pnpm/pnpm"
+specifiers = ["12.30.1"]
+
+[tools."aqua:pnpm/pnpm"."platforms.linux-arm64"]
+checksum = "sha256:678a1e17b3c7e2c47222b6b0c64e461bac9aa5a392c093fe86842591a9c48322"
+url = "https://github.com/pnpm/pnpm/releases/download/v12.30.1/pnpm-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/894790867"
+provenance = "github-attestations"
+
+[tools."aqua:pnpm/pnpm"."platforms.linux-x64"]
+checksum = "sha256:49bb526fbc273538be733746d044ac016f20b12c74bf57dd35f5296c433ca2c2"
+url = "https://github.com/pnpm/pnpm/releases/download/v12.30.1/pnpm-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/894790856"
+provenance = "github-attestations"
+
+[tools."aqua:pnpm/pnpm"."platforms.windows-arm64"]
+checksum = "sha256:5f1a06936ed0afc555126fbb553d59f371b21ebe5056ff6d42f9035f69dbc17d"
+url = "https://github.com/pnpm/pnpm/releases/download/v12.30.1/pnpm-win32-arm64.zip"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/894790861"
+provenance = "github-attestations"
+
+[tools."aqua:pnpm/pnpm"."platforms.windows-x64"]
+checksum = "sha256:90e7697be80a6ccc0d34cdd5cf69594060979a920553e4e0f8459edb44cd05ac"
+url = "https://github.com/pnpm/pnpm/releases/download/v12.30.1/pnpm-win32-x64.zip"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/894790860"
+provenance = "github-attestations"
+
+[[tools."aqua:pre-commit/pre-commit"]]
+version = "4.7.0"
+backend = "aqua:pre-commit/pre-commit"
+specifiers = ["4.7.0"]
+
+[tools."aqua:pre-commit/pre-commit"."platforms.linux-arm64"]
+checksum = "sha256:393488513aed286d7a5a978a1fe79b2f5a8802927242a2d241ff10c1a8e8c885"
+checksum_source = "mise-versions"
+url = "https://github.com/pre-commit/pre-commit/releases/download/v4.7.0/pre-commit-4.7.0.pyz"
+url_api = "https://api.github.com/repos/pre-commit/pre-commit/releases/assets/637459099"
+
+[tools."aqua:pre-commit/pre-commit"."platforms.linux-x64"]
+checksum = "sha256:393488513aed286d7a5a978a1fe79b2f5a8802927242a2d241ff10c1a8e8c885"
+checksum_source = "mise-versions"
+url = "https://github.com/pre-commit/pre-commit/releases/download/v4.7.0/pre-commit-4.7.0.pyz"
+url_api = "https://api.github.com/repos/pre-commit/pre-commit/releases/assets/637459099"
+
+[[tools."aqua:rhysd/actionlint"]]
+version = "1.7.12"
+backend = "aqua:rhysd/actionlint"
+specifiers = ["1.7.12"]
+
+[tools."aqua:rhysd/actionlint"."platforms.linux-arm64"]
+checksum = "sha256:325e971b6ba9bfa504672e29be93c24981eeb1c07576d730e9f7c8805afff0c6"
+url = "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/rhysd/actionlint/releases/assets/384924897"
+provenance = "github-attestations"
+
+[tools."aqua:rhysd/actionlint"."platforms.linux-x64"]
+checksum = "sha256:8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
+url = "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/rhysd/actionlint/releases/assets/384924896"
+provenance = "github-attestations"
+
+[[tools."aqua:sharkdp/bat"]]
+version = "0.27.0"
+backend = "aqua:sharkdp/bat"
+specifiers = ["0.27.0"]
+
+[tools."aqua:sharkdp/bat"."platforms.linux-arm64"]
+checksum = "sha256:42227d776ba1ee48f7f66d666264e36fbfcb826104bea565b740a6240727635e"
+checksum_source = "mise-versions"
+url = "https://github.com/sharkdp/bat/releases/download/v0.27.0/bat-v0.27.0-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/sharkdp/bat/releases/assets/803661087"
+
+[tools."aqua:sharkdp/bat"."platforms.linux-x64"]
+checksum = "sha256:0ac86f417ef02d5dc07ac641c84ee979d3781a6482656fa957b3803737955223"
+checksum_source = "mise-versions"
+url = "https://github.com/sharkdp/bat/releases/download/v0.27.0/bat-v0.27.0-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/sharkdp/bat/releases/assets/803662118"
+
+[tools."aqua:sharkdp/bat"."platforms.windows-arm64"]
+checksum = "sha256:3c0b0a9765bd4679de82a1f2772c522025eea5a1de5f7b97c6fa119c25721b1b"
+checksum_source = "mise-versions"
+url = "https://github.com/sharkdp/bat/releases/download/v0.27.0/bat-v0.27.0-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/sharkdp/bat/releases/assets/803668054"
+
+[tools."aqua:sharkdp/bat"."platforms.windows-x64"]
+checksum = "sha256:3c0b0a9765bd4679de82a1f2772c522025eea5a1de5f7b97c6fa119c25721b1b"
+checksum_source = "mise-versions"
+url = "https://github.com/sharkdp/bat/releases/download/v0.27.0/bat-v0.27.0-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/sharkdp/bat/releases/assets/803668054"
+
+[[tools."aqua:sharkdp/fd"]]
+version = "10.5.2"
+backend = "aqua:sharkdp/fd"
+specifiers = ["10.5.2"]
+
+[tools."aqua:sharkdp/fd"."platforms.linux-arm64"]
+checksum = "sha256:4b144f38bd7352cd4c95020b58e8e575476e60edcdf1dc5e0733e3d01efba6dd"
+url = "https://github.com/sharkdp/fd/releases/download/v10.5.2/fd-v10.5.2-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/sharkdp/fd/releases/assets/719978299"
+provenance = "github-attestations"
+
+[tools."aqua:sharkdp/fd"."platforms.linux-x64"]
+checksum = "sha256:985e24041e9ef6e9a38e9e088743405dde23d7220aa96740f091862167d9ff28"
+url = "https://github.com/sharkdp/fd/releases/download/v10.5.2/fd-v10.5.2-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/sharkdp/fd/releases/assets/719976301"
+provenance = "github-attestations"
+
+[tools."aqua:sharkdp/fd"."platforms.windows-arm64"]
+checksum = "sha256:0ee570ad513e6e1909642dbd79bf7177cf3457652e912c27726582c0f49df86e"
+url = "https://github.com/sharkdp/fd/releases/download/v10.5.2/fd-v10.5.2-aarch64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/sharkdp/fd/releases/assets/719975155"
+provenance = "github-attestations"
+
+[tools."aqua:sharkdp/fd"."platforms.windows-x64"]
+checksum = "sha256:7edac75ef96b7e9a01ebb251a21ee86ea365a09adcfb865f1ec3346a906153b6"
+url = "https://github.com/sharkdp/fd/releases/download/v10.5.2/fd-v10.5.2-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/sharkdp/fd/releases/assets/719974267"
+provenance = "github-attestations"
+
+[[tools."aqua:starship/starship"]]
+version = "1.28.1"
+backend = "aqua:starship/starship"
+specifiers = ["1.28.1"]
+
+[tools."aqua:starship/starship"."platforms.linux-arm64"]
+checksum = "sha256:d75976c3c9dc52da148657e7615ac04f7aa93ae0c87e5c67cd938e252812bdb4"
+checksum_source = "mise-versions"
+url = "https://github.com/starship/starship/releases/download/v1.28.1/starship-aarch64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/starship/starship/releases/assets/907013650"
+
+[tools."aqua:starship/starship"."platforms.linux-x64"]
+checksum = "sha256:8bff47a7f67f38cd540eb2de91e7a9664b23653de6721484e248e86aa948a0b0"
+checksum_source = "mise-versions"
+url = "https://github.com/starship/starship/releases/download/v1.28.1/starship-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/starship/starship/releases/assets/907013920"
+
+[tools."aqua:starship/starship"."platforms.windows-arm64"]
+checksum = "sha256:8036aa2d863278520252406757e55966e870b3ee5daf5bfd4b521c78b7d280d1"
+checksum_source = "mise-versions"
+url = "https://github.com/starship/starship/releases/download/v1.28.1/starship-aarch64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/starship/starship/releases/assets/907013641"
+
+[tools."aqua:starship/starship"."platforms.windows-x64"]
+checksum = "sha256:902e7e321b0021e88a27d4faabd0d04798346a18721b857f139ef62e2d532601"
+checksum_source = "mise-versions"
+url = "https://github.com/starship/starship/releases/download/v1.28.1/starship-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/starship/starship/releases/assets/907013854"
+
+[[tools."aqua:tree-sitter/tree-sitter"]]
+version = "0.27.3"
+backend = "aqua:tree-sitter/tree-sitter"
+specifiers = ["0.27.3"]
+
+[tools."aqua:tree-sitter/tree-sitter"."platforms.linux-arm64"]
+checksum = "sha256:e6f441fac912f570d5acb20102207d72ed7dd45ce4f14db6396e1a72efbbb1e5"
+url = "https://github.com/tree-sitter/tree-sitter/releases/download/v0.27.3/tree-sitter-linux-arm64.gz"
+url_api = "https://api.github.com/repos/tree-sitter/tree-sitter/releases/assets/877102333"
+provenance = "github-attestations"
+
+[tools."aqua:tree-sitter/tree-sitter"."platforms.linux-x64"]
+checksum = "sha256:7e2749220beb2aa6cfdde777b71539bd6dfbbcaf6ad5ecf5c2fe19eeeabb2c6e"
+url = "https://github.com/tree-sitter/tree-sitter/releases/download/v0.27.3/tree-sitter-linux-x64.gz"
+url_api = "https://api.github.com/repos/tree-sitter/tree-sitter/releases/assets/877102331"
+provenance = "github-attestations"
+
+[[tools.aws-cli]]
+version = "2.44.5"
+backend = "aqua:aws/aws-cli"
+specifiers = ["2.44.5"]
+
+[tools.aws-cli."platforms.linux-arm64"]
+checksum = "sha256:6b06897de683ac09777eb96f8b1a5834fbf16a814f9a81dee23ba9960f43702b"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.44.5.zip"
+
+[tools.aws-cli."platforms.linux-x64"]
+checksum = "sha256:3a82acac31f98f4d89e09ac9d2ced10ec21a1092608d433f5b4949bac2688aa5"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.44.5.zip"
+
+[tools.aws-cli."platforms.windows-arm64"]
+checksum = "sha256:3356561d3facb30ae64cfc1a4765c3aae331ad7b8dc778efc1888917a8b6b9bf"
+url = "https://awscli.amazonaws.com/AWSCLIV2-2.44.5.msi"
+
+[tools.aws-cli."platforms.windows-x64"]
+checksum = "sha256:3356561d3facb30ae64cfc1a4765c3aae331ad7b8dc778efc1888917a8b6b9bf"
+url = "https://awscli.amazonaws.com/AWSCLIV2-2.44.5.msi"
+
+[[tools."github:eza-community/eza"]]
+version = "0.23.5"
+backend = "github:eza-community/eza"
+specifiers = ["0.23.5"]
+
+[tools."github:eza-community/eza".options]
+asset_pattern = "eza_aarch64-unknown-linux-gnu.tar.gz"
+
+[tools."github:eza-community/eza"."platforms.linux-arm64"]
+checksum = "sha256:40b87ae8628aa2ff0f0d2dc24ab52f689631366385c3da630bae745671fd71ec"
+checksum_source = "mise-versions"
+url = "https://github.com/eza-community/eza/releases/download/v0.23.5/eza_aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/eza-community/eza/releases/assets/471228867"
+
+[[tools."github:eza-community/eza"]]
+version = "0.23.5"
+backend = "github:eza-community/eza"
+specifiers = ["0.23.5"]
+
+[tools."github:eza-community/eza".options]
+asset_pattern = "eza_x86_64-unknown-linux-gnu.tar.gz"
+
+[tools."github:eza-community/eza"."platforms.linux-x64"]
+checksum = "sha256:35c70c5c43c29108075e58b893234c67ef585f0b53a7eaf8e9e7d4eec9f339b4"
+checksum_source = "mise-versions"
+url = "https://github.com/eza-community/eza/releases/download/v0.23.5/eza_x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/eza-community/eza/releases/assets/471228887"
+
+[[tools."github:eza-community/eza"]]
+version = "0.23.5"
+backend = "github:eza-community/eza"
+specifiers = ["0.23.5"]
+
+[tools."github:eza-community/eza".options]
+asset_pattern = "eza.exe_x86_64-pc-windows-gnu.tar.gz"
+
+[tools."github:eza-community/eza"."platforms.windows-arm64"]
+checksum = "sha256:bbef561f5cfc8e778649b65e69c9c6e4c836c0fbe83ee3d0a5128091d797ed8a"
+checksum_source = "mise-versions"
+url = "https://github.com/eza-community/eza/releases/download/v0.23.5/eza.exe_x86_64-pc-windows-gnu.tar.gz"
+url_api = "https://api.github.com/repos/eza-community/eza/releases/assets/471228877"
+
+[tools."github:eza-community/eza"."platforms.windows-x64"]
+checksum = "sha256:bbef561f5cfc8e778649b65e69c9c6e4c836c0fbe83ee3d0a5128091d797ed8a"
+checksum_source = "mise-versions"
+url = "https://github.com/eza-community/eza/releases/download/v0.23.5/eza.exe_x86_64-pc-windows-gnu.tar.gz"
+url_api = "https://api.github.com/repos/eza-community/eza/releases/assets/471228877"
+
+[[tools."github:jorgerojas26/lazysql"]]
+version = "0.7.0"
+backend = "github:jorgerojas26/lazysql"
+specifiers = ["0.7.0"]
+
+[tools."github:jorgerojas26/lazysql"."platforms.linux-arm64"]
+checksum = "sha256:2157e58f107bd9c250ad4d106e31d3f3484cfd93280b1c59f25a2dd0965e9128"
+checksum_source = "mise-versions"
+url = "https://github.com/jorgerojas26/lazysql/releases/download/v0.7.0/lazysql_Linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/jorgerojas26/lazysql/releases/assets/634196714"
+
+[tools."github:jorgerojas26/lazysql"."platforms.linux-x64"]
+checksum = "sha256:ebc3edeb848c7e557f88177cf6b2ca7e492ef158e2aa1dce18eb137d1d0726fc"
+checksum_source = "mise-versions"
+url = "https://github.com/jorgerojas26/lazysql/releases/download/v0.7.0/lazysql_Linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/jorgerojas26/lazysql/releases/assets/634196730"
+
+[[tools."github:marlocarlo/psmux"]]
+version = "3.4.0"
+backend = "github:marlocarlo/psmux"
+specifiers = ["3.4.0"]
+
+[tools."github:marlocarlo/psmux"."platforms.windows-arm64"]
+checksum = "sha256:b123398e3b37408032bc268b4da6e7a6eab5b56461e0c3414914513a57a7a5cf"
+checksum_source = "mise-versions"
+url = "https://github.com/marlocarlo/psmux/releases/download/v3.4.0/psmux-v3.4.0-windows-arm64.zip"
+url_api = "https://api.github.com/repos/marlocarlo/psmux/releases/assets/636561250"
+
+[tools."github:marlocarlo/psmux"."platforms.windows-x64"]
+checksum = "sha256:a66b6be7c13c6fa0dc3660a267b9e34eaa91a4eb7f07fbd55a0468018bd0f721"
+checksum_source = "mise-versions"
+url = "https://github.com/marlocarlo/psmux/releases/download/v3.4.0/psmux-v3.4.0-windows-x64.zip"
+url_api = "https://api.github.com/repos/marlocarlo/psmux/releases/assets/636561249"
+
+[[tools.go]]
+version = "1.27.5"
+backend = "core:go"
+specifiers = ["1.27.5"]
+
+[tools.go."platforms.linux-arm64"]
+checksum = "sha256:6646f0fca41f88090aef3ebbfc2b93a80b33c329f16f8a140302809eea0ebbdb"
+url = "https://dl.google.com/go/go1.27.5.linux-arm64.tar.gz"
+
+[tools.go."platforms.linux-x64"]
+checksum = "sha256:174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91"
+url = "https://dl.google.com/go/go1.27.5.linux-amd64.tar.gz"
+
+[tools.go."platforms.windows-arm64"]
+checksum = "sha256:b7e41817ec8dac63a69df507c489b0ea4d958e7fd14fd16e2cf3656b14abf2ef"
+url = "https://dl.google.com/go/go1.27.5.windows-arm64.zip"
+
+[tools.go."platforms.windows-x64"]
+checksum = "sha256:d32fac0b088b92c35df5c230fd5e8a71f3b68c5196c5c53dd349cbcb989e1847"
+url = "https://dl.google.com/go/go1.27.5.windows-amd64.zip"

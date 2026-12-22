@@ -3,6 +3,10 @@
 
 dotfiles_dir: "{{ playbook_dir | dirname }}"
 local_bin_dir: "{{ ansible_facts.env.HOME }}/.local/bin"
+mise_root: "{{ ansible_facts.env.HOME }}/.local/share/dotfiles-mise"
+# The saved directories also let Ansible tasks find tools installed during this run.
+mise_bin_paths: "{{ lookup('ansible.builtin.file', mise_root ~ '/bin-paths', errors='ignore') | default('', true) if ansible_facts.system == 'Linux' else '' }}"
+dotfiles_path: "{{ (mise_bin_paths.splitlines() + [ansible_facts.env.PATH]) | join(':') }}"
 zsh_plugin_dir: "{{ ansible_facts.env.HOME }}/.local/share/zsh/plugins"
 
 stow_packages:
@@ -118,11 +122,6 @@ linux_base_packages:
 linux_cli_packages:
   - stow
   - tmux
-  - bat
-  - ripgrep
-  - fd-find
-  - fzf
-  - jq
   - tree
   - htop
   - postgresql-client
@@ -131,46 +130,9 @@ linux_cli_packages:
   - libdbd-pg-perl
   - pass
   - git-crypt
-  - age
   - sshpass
   - pyenv
   - python3
   - python3-pip
   - mpv
   - zsh
-
-linux_github_binaries:
-  # nvim is installed by tasks/linux_nvim.yml (the generic single-binary task drops nvim's
-  # runtime/ tree, which Neovim requires). Keep it out of this loop.
-  - name: tree-sitter
-    repo: tree-sitter/tree-sitter
-    asset_pattern: "tree-sitter-cli-linux-{{ linux_ts_arch }}\\.zip"
-    skip: false
-  - name: lazygit
-    repo: jesseduffield/lazygit
-    asset_pattern: "lazygit_.*_Linux_{{ linux_arch }}\\.tar\\.gz"
-    skip: false
-  - name: lazysql
-    repo: jorgerojas26/lazysql
-    asset_pattern: "lazysql_linux_{{ linux_arch }}\\.tar\\.gz"
-    skip: false
-  - name: act
-    repo: nektos/act
-    asset_pattern: "act_Linux_{{ linux_arch }}\\.tar\\.gz"
-    skip: false
-  - name: actionlint
-    repo: rhysd/actionlint
-    asset_pattern: "actionlint_.*_linux_{{ linux_arch }}\\.tar\\.gz"
-    skip: false
-  - name: htmlq
-    repo: mgdm/htmlq
-    asset_pattern: "htmlq-x86_64-linux\\.tar\\.gz"
-    skip: "{{ linux_arch != 'amd64' }}"
-  - name: saml2aws
-    repo: Versent/saml2aws
-    asset_pattern: "saml2aws_.*_linux_{{ linux_arch }}\\.tar\\.gz"
-    skip: "{{ linux_arch != 'amd64' }}"
-
-linux_direct_binaries:
-  - name: dbmate
-    url: "https://github.com/amacneil/dbmate/releases/latest/download/dbmate-linux-{{ linux_arch }}"

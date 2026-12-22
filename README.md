@@ -29,12 +29,12 @@ Set-ExecutionPolicy -Scope Process Bypass -Force
 ```
 
 This ensures WSL2 and Debian are available, then provisions native Windows. It imports the
-winget manifest, installs locked CLI tools with mise and Herdr with its official PowerShell
-installer, creates configuration links, copies Pi and Zed settings, and checks the shell tools. Open a new PowerShell session
-when it completes.
+winget manifest, installs locked CLI tools with mise, creates configuration links, copies
+Pi and Zed settings, and checks the shell tools.
+Open a new PowerShell session when it completes.
 
 Use `./setup-wsl.ps1` for only the WSL stage, or `./setup-windows.ps1` for only native
-Windows. `setup-windows.ps1 -SkipPackages` skips winget, mise, and Herdr installation on a
+Windows. `setup-windows.ps1 -SkipPackages` skips winget and mise installation on a
 repeat run. Configuration linking, synchronization, and verification still run.
 
 > To configure the WSL distribution after `setup.ps1`, clone this repository inside WSL and
@@ -43,47 +43,68 @@ repeat run. Configuration linking, synchronization, and verification still run.
 
 ## Locked CLI tools
 
-Mise owns zoxide on Debian/Ubuntu, Debian WSL, and native Windows. Homebrew still owns it
-on macOS. Linux and WSL reuse the same Ansible tasks; the Windows process can read the
-same checkout over its WSL network path and keeps its executables on the Windows drive.
+Mise owns the shared developer CLI inventory in [mise.toml](mise.toml) on Debian/Ubuntu,
+Debian WSL, and native Windows, with platform-specific entries for existing Linux-only
+and Windows-only tools. The manifest and [lockfile](mise.lock) replace former APT, WinGet,
+and upstream release declarations for these tools. macOS continues using Homebrew and its
+existing installers. NVM, pyenv, rustup, system packages, desktop apps, and source-built
+Go/npm/Rust tools retain their existing provisioning paths. APT and WinGet continue to
+handle system integration, while NVM and pyenv preserve existing version-switching
+workflows and global package environments. The language-package tasks still build tools
+that require Go, npm or Cargo. Linux and WSL reuse the same Ansible tasks. The Windows
+process can read the same checkout over its WSL network path and keeps its executables
+on the Windows drive.
 
 For an existing installation, rerun setup with packages enabled and open a fresh Zsh or
 PowerShell 7 session. A Unix checkout already deployed with Stow can refresh just the
 locked tools with `ansible-playbook -i ansible/inventory.ini ansible/playbook.yml --tags mise`.
-Run `zoxide --version` and check `command -v zoxide` in Zsh or `(Get-Command zoxide).Source`
-in PowerShell. On the migrated platforms, the path should be under
+Run `zoxide --version` (or another managed tool’s version command) and check
+`command -v zoxide` in Zsh or `(Get-Command zoxide).Source` in PowerShell. The path
+should be under
 `~/.local/share/dotfiles-mise/data/installs` or `%LOCALAPPDATA%\dotfiles-mise\data\installs`,
-respectively. Setup leaves the old executable and the zoxide database in place. The first
+respectively. Setup leaves older executables and existing tool configuration and data
+in place. Tools are selected from the saved mise directories in Zsh and PowerShell profiles. The first
 run of zoxide 0.11 migrates an existing `db.zo` to `db.txt`; back up the database before
 first use if you may need to roll back to an older version.
 
 To add a supported CLI, use a mise version compatible with the lockfile (the bootstrap
-version is in [mise-bootstrap.json](mise-bootstrap.json)). From the reviewed checkout, run
-`mise use --pin aqua:sharkdp/hyperfine` as an example, then:
+version is in [mise-bootstrap.json](mise-bootstrap.json)). The setup-managed executable is
+`~/.local/share/dotfiles-mise/mise` on Linux and `%LOCALAPPDATA%\dotfiles-mise\mise.exe`
+on Windows. From the reviewed checkout, add a pinned entry to `mise.toml` (for example,
+`"aqua:sharkdp/hyperfine" = { version = "<version>", os = ["linux", "windows"] }`),
+then regenerate the lock with the pinned executable (from WSL or Linux):
 
 ```sh
-mise lock --platform linux-x64,linux-arm64,windows-x64,windows-arm64
+"$HOME/.local/share/dotfiles-mise/mise" lock --platform linux-x64,linux-arm64,windows-x64,windows-arm64
+```
+
+From PowerShell, the equivalent is:
+
+```powershell
+& "$env:LOCALAPPDATA\dotfiles-mise\mise.exe" lock --platform linux-x64,linux-arm64,windows-x64,windows-arm64
 ```
 
 Review and commit only [mise.toml](mise.toml) and [mise.lock](mise.lock) for a routine
 addition. Check that every target has a download URL and checksum, then rerun setup to
-install the tool and refresh the list of directories the shell loads. The zoxide entry
-limits mise ownership to Linux and Windows; leave that restriction in place during the
-staged rollout.
+install the tool and refresh the list of directories the shell loads. Set the `os` filter
+for each new tool to match its intended platforms. `htmlq` is Linux x64-only, and some Windows ARM64
+entries use x64 releases under emulation. Add `--check` to the lock command to verify
+coverage without modifying the lockfile. Update pins and regenerate the lockfile for
+managed tool upgrades.
 
 ## Verify and synchronize
 
 - Unix setup rejects unsupported operating systems and non-Debian Linux before provisioning,
-  including tagged playbook runs. It dry-runs Stow, then probes `zsh`, `stow`, `nvim`, and
+  including tagged playbook runs. It dry-runs Stow, then probes `zsh`, `stow`, `herdr`, `nvim`, and
   `pyenv` with `--version`, and `tmux` with `-V`. These non-mutating probes also run in Ansible
   check mode; one aggregate failure reports all missing commands and probe diagnostics. To check
   manually:
   ```sh
-  command -v zsh stow tmux nvim pyenv
+  command -v zsh stow tmux herdr nvim pyenv
   ```
 - Windows setup reports missing tools. To check manually:
   ```powershell
-  Get-Command starship, fzf, zoxide, git, nvim, eza, bat, psmux, glowm
+  Get-Command starship, fzf, zoxide, git, nvim, eza, bat, psmux, glowm, herdr
   ```
 - After setup, run `psmux`, then press `C-a` followed by `I` to install its configured plugins.
 - `sync-win.ps1` refreshes the Windows-local copies of Pi and Zed settings. When the WSL

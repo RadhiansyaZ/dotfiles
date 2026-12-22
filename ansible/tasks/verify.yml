@@ -43,7 +43,8 @@
     - command: pyenv
       version_arg: --version
   environment:
-    PATH: "{{ ansible_facts.env.PATH }}"
+    PATH: "{{ dotfiles_path | default(ansible_facts.env.PATH) }}"
+    NVIM_LOG_FILE: /dev/null
   register: critical_command_results
   changed_when: false
   failed_when: false

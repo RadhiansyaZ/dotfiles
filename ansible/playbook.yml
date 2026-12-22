@@ -30,11 +30,11 @@
     - name: Install locked CLI tools on Debian-family Linux
       ansible.builtin.import_tasks: tasks/mise.yml
       when: ansible_facts.system == 'Linux'
-      tags: [linux, packages, mise]
+      tags: [linux, packages, mise, go, node, python, nvim]
 
     - name: Run shared setup tasks
       ansible.builtin.include_tasks: tasks/common.yml
-      tags: [common]
+      tags: [common, go]
 
     - name: Verify critical commands
       ansible.builtin.import_tasks: tasks/verify.yml
