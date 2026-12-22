@@ -5,6 +5,7 @@ source_files:
   - README.md
   - CHECKPOINT.md
   - docs/idea-artifacts/PLAN.md
+  - docs/package_management/cross-platform-dotfiles-context.md
   - tracker/README.md
   - .gitattributes
 last_reviewed: 2026-12-22
@@ -24,6 +25,8 @@ Repository behavior is authoritative; update wiki pages to describe a source cha
 7. In review, verify source-backed claims against their linked files.
 
 The documentation index in [AGENTS.md](../../AGENTS.md) includes a [Herdr Android guide](../herdr-android-windows-wsl.md) for reaching Windows-hosted WSL terminals. It covers manual setup and sign-in checks.
+
+The [cross-platform dotfiles context](../package_management/cross-platform-dotfiles-context.md) records the maintainer's goals, historical pilots, and open decisions. Use the [setup guide](setup-and-verification.md) for current behavior.
 
 The [locked CLI manifest](../../mise.toml) and [lockfile](../../mise.lock) are the Linux/WSL and Windows package inventory for mise-managed tools. Follow [setup and verification](setup-and-verification.md) when migrating an existing package owner.
 
