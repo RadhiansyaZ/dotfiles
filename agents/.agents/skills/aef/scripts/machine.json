@@ -1,0 +1,40 @@
+{
+  "artifacts": {
+    "rfc": {"file": "RFC.md", "requires": [], "optional": false},
+    "design": {"file": "DESIGN.md", "requires": ["rfc"], "optional": false},
+    "impl": {"file": "IMPL.md", "requires": ["design"], "optional": true},
+    "verify": {"file": "VERIFY.md", "requires": ["design"], "optional": true}
+  },
+  "transitions": [
+    {"from": "none", "command": "new", "to": "draft", "version": "initial",
+     "guards": ["requires_current", "pins_valid"], "inputs": ["title"], "named": false,
+     "sets": {"approver": null, "content_hash": null, "sanity_check": null}},
+    {"from": "draft", "command": "repin", "to": "draft", "version": "unchanged",
+     "guards": ["pins_valid", "repin_changes"], "inputs": [], "named": false,
+     "sets": {}},
+    {"from": "draft", "command": "submit", "to": "in_review", "version": "unchanged",
+     "guards": ["content_complete", "pins_current"], "inputs": ["sanity"], "named": false,
+     "sets": {"content_hash": "text", "sanity_check": "sanity"}},
+    {"from": "in_review", "command": "request-changes", "to": "draft", "version": "minor",
+     "guards": [], "inputs": ["comment"], "named": true,
+     "sets": {"content_hash": null, "sanity_check": null}},
+    {"from": "in_review", "command": "approve", "to": "approved", "version": "major",
+     "guards": ["text_unchanged", "pins_current"], "inputs": [], "named": true,
+     "sets": {"approver": "by"}},
+    {"from": "approved", "command": "addend", "to": "approved", "version": "minor",
+     "guards": ["text_unchanged", "committed"], "inputs": ["note"], "named": true,
+     "sets": {"approver": "by", "content_hash": "text"}},
+    {"from": "approved", "command": "repin", "to": "approved", "version": "minor",
+     "guards": ["pins_valid", "repin_changes", "text_unchanged", "committed"], "inputs": [], "named": true,
+     "sets": {"approver": "by"}},
+    {"from": "approved", "command": "revise", "to": "draft", "version": "minor",
+     "guards": ["committed"], "inputs": ["note"], "named": false,
+     "sets": {"approver": null, "content_hash": null, "sanity_check": null}}
+  ],
+  "stages": [
+    {"stage": "invalid", "when": "errors"},
+    {"stage": "align", "when": "not_current", "artifact": "rfc"},
+    {"stage": "plan", "when": "not_current", "artifact": "design"},
+    {"stage": "ready", "when": "always"}
+  ]
+}

@@ -14,6 +14,9 @@ source_files:
   - agents/.agents/skills/.gitignore
   - agents/.agents/skills/artifact-driven-development/SKILL.md
   - agents/.agents/skills/feature-map/SKILL.md
+  - agents/.agents/skills/aef/SKILL.md
+  - agents/.agents/skills/aef/scripts/aef.py
+  - agents/.agents/skills/aef/scripts/machine.json
   - docs/package_management/ideas.md
   - docs/stow-packages.md
   - pi/.pi/agent/extensions/pi-lens.json
@@ -57,3 +60,5 @@ For the detailed cross-platform, difference-first tool inventory, use [machine t
 The allowlisted local [artifact-driven-development skill](../../agents/.agents/skills/artifact-driven-development/SKILL.md) provides alignment, design, and implementation prompt templates, explicit approval gates, manual model-routing guidance, and cache-aware handoffs. It has no API runner or automatic model switching. It is installed through the existing `agents` Stow package; Pi discovers `~/.agents/skills/` and can reload updated skills with `/reload`.
 
 The allowlisted local [feature-map skill](../../agents/.agents/skills/feature-map/SKILL.md) builds a read-only, as-built feature map of one or more codebases: business journeys, technical call graphs cited to `file:line`, and one offline HTML. It runs an alignment gate, reads a `git archive` snapshot, and tiers subagents by task (Haiku, Sonnet, Opus) with a default of three at once. It bundles Python scripts plus vendored `marked` and `mermaid` (about 2.6 MB) so the HTML opens offline. It is installed through the `agents` package and exposed to Claude Code by the `claude/.claude/skills/feature-map` link; invoke it manually with `/feature-map`.
+
+The allowlisted local [aef skill](../../agents/.agents/skills/aef/SKILL.md) guides a ticket from an RFC to an approved Design Doc, then prints a command for `/goal` or `bmad-build-auto`. Its [command-line tool](../../agents/.agents/skills/aef/scripts/aef.py) computes versions and refuses any state change that [machine.json](../../agents/.agents/skills/aef/scripts/machine.json) does not declare. It needs Python 3.10 or later and git. It is installed through the `agents` package and exposed to Claude Code by the `claude/.claude/skills/aef` link; invoke it manually with `/aef`. See the [design](../aetosky-engineering-framework-findings.md). Run its tests with `python3 -m unittest tests.test_aef`.

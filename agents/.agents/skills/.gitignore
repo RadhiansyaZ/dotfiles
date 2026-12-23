@@ -12,3 +12,7 @@
 !artifact-driven-development/**
 !feature-map/
 !feature-map/**
+!aef/
+!aef/**
+# The allow rules above also re-include compiled Python files.
+**/__pycache__/

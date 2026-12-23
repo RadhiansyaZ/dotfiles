@@ -36,6 +36,11 @@ follow [BMAD shared skills](../bmad.md) to restore them manually, then run
 `bmad setup` in each target project. The guide includes a small-change workflow,
 official references, and checks for moving from the preview to stable v7.
 
+## Engineering artifacts skill
+
+Setup installs the `aef` skill described in [README.md](../../README.md) with the `agents` and
+`claude` packages. It needs no other download. To check it after setup, run `/aef` in Claude Code.
+
 ## Stow conflict handling
 
 For configured regular-file conflicts, Ansible preserves the file at `<target>.pre-stow` with its permissions before Stow runs. If a regular backup already exists, setup preserves it and saves the new backup in a private `<target>.pre-stow.<suffix>` directory. A symlink or other non-regular file at the backup path stops setup. Symlink conflicts are not removed by this backup path. Stow uses `--stow` to leave existing correct links in place; package paths removed later are not automatically pruned.

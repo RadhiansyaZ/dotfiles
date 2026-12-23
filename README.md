@@ -155,6 +155,10 @@ the global guidance from `~/.claude/CLAUDE.md`; Pi receives a linked copy at
   skill builds a read-only, as-built feature map of one or more codebases – business journeys
   and technical call graphs cited to `file:line` – rendered into one offline HTML. In Claude
   Code, run `/feature-map <dir> [<dir>...] [--ref <prd>] [--parallel N]`.
+- **Engineering artifacts:** the local [`aef`](agents/.agents/skills/aef/SKILL.md) skill guides
+  a ticket from an RFC to an approved Design Doc, then hands it to `/goal` or
+  `bmad-build-auto`. Its command-line tool owns versions, approvals, and gates. In Claude Code,
+  run `/aef <ticket>`. See the [design](docs/aetosky-engineering-framework-findings.md).
 - **BMAD preview:** shared v7 preview skills are recorded in the global lockfile.
   See [BMAD setup and usage](docs/bmad.md) to restore them on another machine and
   initialize BMAD in a separate project. Installation is a manual step after dotfiles setup.

@@ -36,6 +36,11 @@ The [locked CLI manifest](../../mise.toml) and [lockfile](../../mise.lock) are t
 stable-release transition guidance to [BMAD shared skills](../bmad.md). Keep that
 guide aligned with the official release and setup instructions when updating skills.
 
+## Engineering artifacts skill
+
+[AGENTS.md](../../AGENTS.md) routes the workflow rules of the `aef` skill to its [design](../aetosky-engineering-framework-findings.md).
+Update that document in the same change as the skill's states or commands. A test compares its transition table with `machine.json`.
+
 ## Constraints
 
 If source and documentation disagree, correct the page or record the ambiguity. Do not change configuration merely to satisfy documentation tooling.

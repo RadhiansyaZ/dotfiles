@@ -29,7 +29,7 @@ Preserve that separation: repository files are canonical; Pi and Zed settings, p
 - `docs/package_management/dotfile-manager-comparison.md` – Windows dotfile deployment options and repository fit.
 - `docs/package_management/cross-platform-dotfiles-context.md` – maintainer goals, historical mise pilots, and open decisions.
 - `docs/codemode-vs-context-mode.md` – Pi codemode, Claude Code plugin options, and what replacing context-mode would cover.
-- `docs/aetosky-engineering-framework-findings.md` – gating flow gaps, implicit state machines, and deterministic script candidates for the Aetosky engineering framework skill.
+- `docs/aetosky-engineering-framework-findings.md` – design of the `aef` skill (`agents/.agents/skills/aef/`), a deterministic version of the Aetosky engineering framework: state machines, commands, and handoff from an approved Design Doc to implementation.
 - `docs/` — detailed documentation, including `docs/wiki/machine-tooling.md` for cross-platform package and tooling inventory.
 - `docs/wiki/` — source-backed operational wiki; use `python3 scripts/wiki_check.py check --base origin/main --head HEAD` and `python3 scripts/wiki_check.py audit` after source changes.
 
