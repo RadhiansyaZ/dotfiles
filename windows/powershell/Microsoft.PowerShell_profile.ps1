@@ -119,8 +119,9 @@ function Sync-WindowsSettings {
     & $syncScript @args
 }
 
-function Sync-ZedSettings { Sync-WindowsSettings -SkipPi @args }
-function Sync-PiSettings  { Sync-WindowsSettings -SkipZed @args }
+function Sync-ZedSettings { Sync-WindowsSettings -SkipPi -SkipHerdrApp @args }
+function Sync-PiSettings  { Sync-WindowsSettings -SkipZed -SkipHerdrApp @args }
+function Sync-HerdrApp    { Sync-WindowsSettings -SkipPi -SkipZed @args }
 
 # ---------------------------------------------------------------------------
 # Cached tool initialisation

@@ -4,7 +4,7 @@
 
 This repository makes personal dotfiles reproducible across macOS, Debian/Ubuntu Linux, WSL (Debian), and native Windows. Unix-like hosts are provisioned with Ansible and GNU Stow; Debian/Ubuntu, WSL, and native Windows share locked CLI tools through mise. Native Windows uses PowerShell, winget, symlinks, and copy-based sync for application settings that cannot safely be symlinked from WSL.
 
-Preserve that separation: repository files are canonical; Pi and Zed settings are copied to Windows through `sync-win.ps1`; do not introduce Windows-to-WSL copying without an explicit conflict-resolution policy. On macOS and Linux (including WSL), every symlink from a repository file into the home directory must be created by GNU Stow through a package directory; do not use `ln -s`, Ansible `state: link`, or other ad hoc links for repository files. Resolve existing targets before stowing and choose package scope as described in `docs/stow-packages.md`. Do not commit credentials or machine-local state.
+Preserve that separation: repository files are canonical; Pi and Zed settings, plus shared Herdr app mods, are copied to Windows through `sync-win.ps1`; do not introduce Windows-to-WSL copying without an explicit conflict-resolution policy. On macOS and Linux (including WSL), every symlink from a repository file into the home directory must be created by GNU Stow through a package directory; do not use `ln -s`, Ansible `state: link`, or other ad hoc links for repository files. Resolve existing targets before stowing and choose package scope as described in `docs/stow-packages.md`. Do not commit credentials or machine-local state.
 
 ## 2. Setup and verification
 
@@ -20,6 +20,7 @@ Preserve that separation: repository files are canonical; Pi and Zed settings ar
 - `ansible/playbook.yml` and `ansible/tasks/` — provisioner behavior and tags.
 - `setup.sh`, `setup.ps1`, `setup-wsl.ps1`, `setup-windows.ps1`, and `sync-win.ps1` — executable setup and synchronization contracts.
 - `docs/stow-packages.md` — Stow conflict resolution and package-scope rules for macOS and Linux.
+- `herdr-app-mods/` – Herdr desktop app mods shared by all machines. To add one, put it in `herdr-app-mods/.config/herdr-app/mods/<name>/`, with an optional `keys.json` for its shortcuts. See `docs/wiki/synchronization.md`.
 - `docs/herdr-android-windows-wsl.md` – connect Herdr on Android to Debian WSL through Windows Tailscale and troubleshoot SSH sign-in.
 - `docs/herdr-app-agent-resume.md` – per-pane Claude Code and Pi session resume after the Herdr app loses its terminals.
 - `docs/claude-chat-preferences.md` – paste-ready claude.ai preferences derived from the global agent guidance.

@@ -11,7 +11,7 @@ source_files:
   - mise-bootstrap.json
   - ansible/group_vars/all.yml
   - docs/wiki/machine-tooling.md
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-23
 ---
 # Setup and verification
 
@@ -22,6 +22,8 @@ Run [`./setup.sh`](../../setup.sh) as a normal user on macOS, Debian/Ubuntu, or 
 The Unix playbook supports Darwin and Debian-family Linux. It rejects other operating systems and non-Debian Linux before provisioning, including tagged runs. Setup dry-runs Stow, then probes `zsh`, `stow`, `herdr`, `nvim`, and `pyenv` with `--version`, and `tmux` with `-V`. These non-mutating probes also run in Ansible check mode; one final failure reports every missing command and each failed probe's diagnostic. Manually check with `command -v zsh stow tmux herdr nvim pyenv`. Native Windows setup installs locked CLI tools through mise and reports shell-tool availability; manually use `Get-Command starship, fzf, zoxide, git, nvim, eza, bat, psmux, glowm, herdr` from PowerShell. In WezTerm, run `glowm-wezterm <file.md>` against a file containing Mermaid and use `glowm --pdf <file.md>` as the fallback. The cross-platform, difference-first tooling inventory is [machine tooling comparison](machine-tooling.md).
 
 The [locked CLI rollout and verification steps](../../README.md#locked-cli-tools) cover mise on Debian/Ubuntu, WSL, and native Windows. Setup checks the mise executable against the pinned release checksums in [mise-bootstrap.json](../../mise-bootstrap.json), then uses the locked artifact for each platform. Check the version and resolved executable path of managed tools in a fresh shell. On Linux, verification prepends the saved mise directories even before a new Zsh session.
+
+Setup also installs the [shared Herdr app mods](synchronization.md#shared-herdr-app-mods). Open the Herdr desktop app once before setup so their shortcuts can be added. If setup skipped them, open the app and run setup again.
 
 After updating and launching the Windows Herdr desktop app, follow the [manual guide refresh](synchronization.md#herdr-app-guide-snapshot) to update its snapshot from WSL.
 

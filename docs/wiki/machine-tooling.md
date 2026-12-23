@@ -14,7 +14,7 @@ source_files:
   - docs/package_management/ideas.md
   - mise.toml
   - mise.lock
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-23
 ---
 # Machine tooling comparison
 
@@ -162,12 +162,13 @@ Stow delivers the Starship, Herdr, and WezTerm configurations to their home-rela
 It bootstraps PPM, the psmux plugin manager, so
 `C-a` followed by `I` installs the plugins declared in the linked psmux configuration. The
 WezTerm link deploys configuration only; setup does not install the application. It copies
-Pi and Zed settings as real local files:
+Pi and Zed settings and shared Herdr app mods as real local files:
 
 | Application | Canonical source | Windows destination | Why copied instead of linked |
 | --- | --- | --- | --- |
 | Pi | `pi/.pi/agent/settings.json` and `mcp.json` | `%USERPROFILE%/.pi/agent` | Pi writes its own settings. |
 | Zed | `zed/.config/zed/settings.json` | `%APPDATA%/Zed/settings.json` | Zed cannot reliably open a UNC-backed settings link. |
+| Herdr app mods | `herdr-app-mods/.config/herdr-app/mods` | `%USERPROFILE%/.config/herdr-app` | The app keeps its own mods and state in the same directory. |
 
 `sync-win.ps1` is strictly one-way, repository to Windows. It backs up a pre-existing
 real settings file once and leaves machine-local authentication, sessions, extensions,

@@ -14,7 +14,7 @@ source_files:
   - docs/stow-packages.md
   - mise.toml
   - mise.lock
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-23
 ---
 # Unix provisioning
 

@@ -237,6 +237,7 @@ Set-Symlink `
 
 # Pi and Zed settings are deliberately copied rather than symlinked: both applications write
 # their settings, and Zed cannot open a UNC-backed symlink from its command palette.
+# Shared Herdr app mods are copied and their shortcuts are added to the local keys.json.
 & (Join-Path $RepoRoot "sync-win.ps1") -SourceRoot $RepoRoot
 
 # --------------------------------------------------------------------------- 4b. psmux plugins

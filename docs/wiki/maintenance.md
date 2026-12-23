@@ -8,7 +8,7 @@ source_files:
   - docs/package_management/cross-platform-dotfiles-context.md
   - tracker/README.md
   - .gitattributes
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-23
 ---
 # Maintenance workflow
 
@@ -24,7 +24,7 @@ Repository behavior is authoritative; update wiki pages to describe a source cha
 6. Run `python3 scripts/wiki_check.py audit` and `git diff --check`.
 7. In review, verify source-backed claims against their linked files.
 
-The documentation index in [AGENTS.md](../../AGENTS.md) includes a [Herdr Android guide](../herdr-android-windows-wsl.md) for reaching Windows-hosted WSL terminals. It covers manual setup and sign-in checks.
+The documentation index in [AGENTS.md](../../AGENTS.md) includes a [Herdr Android guide](../herdr-android-windows-wsl.md) for reaching Windows-hosted WSL terminals. It covers manual setup and sign-in checks. It also explains where to add [shared Herdr app mods](synchronization.md#shared-herdr-app-mods).
 
 The [cross-platform dotfiles context](../package_management/cross-platform-dotfiles-context.md) records the maintainer's goals, historical pilots, and open decisions. Use the [setup guide](setup-and-verification.md) for current behavior.
 

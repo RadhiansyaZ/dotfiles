@@ -16,6 +16,7 @@ stow_packages:
   - git
   - gnupg
   - herdr
+  - herdr-app-mods
   - nvim
   - opencode
   - pi

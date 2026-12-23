@@ -67,6 +67,34 @@ try {
     Assert-Equal (Get-Item -LiteralPath $lensDest).LastWriteTimeUtc $lensWrite "Repeat lens sync rewrote the destination"
     Assert-True (-not (Test-Path (Join-Path $piDest "auth.json"))) "Pi sync created authentication state"
 
+    $herdrSource = Join-Path $repoRoot "herdr-app-mods/.config/herdr-app"
+    $herdrDest = Join-Path $work "herdr-app-local"
+    $herdrKeys = Join-Path $herdrDest "keys.json"
+    $herdrHelper = Join-Path $repoRoot "windows/sync-herdr-app.ps1"
+    New-Item -ItemType Directory -Path (Join-Path $herdrDest "mods/other") -Force | Out-Null
+    [IO.File]::WriteAllText((Join-Path $herdrDest "mods/other/main.js"), "local-mod")
+
+    & $herdrHelper -SourceDir $herdrSource -DestDir $herdrDest -WarningAction SilentlyContinue | Out-Null
+    Assert-True (-not (Test-Path -LiteralPath $herdrKeys)) "Herdr app sync created a partial keys file"
+    foreach ($file in @("main.js", "mod.json", "keys.json")) {
+        $relative = "mods/tmux-prefix/$file"
+        Assert-Equal ([IO.File]::ReadAllText((Join-Path $herdrDest $relative))) ([IO.File]::ReadAllText((Join-Path $herdrSource $relative))) "Herdr app mod was not copied: $file"
+    }
+    Assert-Equal ([IO.File]::ReadAllText((Join-Path $herdrDest "mods/other/main.js"))) "local-mod" "Herdr app sync changed another mod"
+
+    $localKeys = '{"global":{"alt-1":"space.select:1"},"terminal":{"ctrl-a":"terminal","ctrl-left":"send:\u001bb"}}'
+    [IO.File]::WriteAllText($herdrKeys, $localKeys)
+    & $herdrHelper -SourceDir $herdrSource -DestDir $herdrDest -WarningAction SilentlyContinue | Out-Null
+    $merged = [IO.File]::ReadAllText($herdrKeys) | ConvertFrom-Json
+    Assert-Equal $merged.global."alt-1" "space.select:1" "Herdr app sync lost a local shortcut"
+    Assert-Equal $merged.global."ctrl-a" "mod.open:tmux-prefix" "Herdr app prefix was not added"
+    Assert-Equal $merged."mod:tmux-prefix"."ctrl-a" "tmux-prefix.send-prefix" "Herdr app mod shortcut was not added"
+    Assert-Equal $merged.terminal."ctrl-a" "terminal" "Herdr app sync replaced an existing shortcut"
+    Assert-Equal $merged.terminal."ctrl-left" ("send:" + [char]27 + "b") "Herdr app sync changed an escape sequence"
+    Assert-Equal ([IO.File]::ReadAllText("$herdrKeys.bak")) $localKeys "Herdr app keys were not backed up"
+    $herdrRepeat = @(& $herdrHelper -SourceDir $herdrSource -DestDir $herdrDest -WarningAction SilentlyContinue)
+    Assert-True (@($herdrRepeat | Where-Object { $_ -notmatch '^OK ' }).Count -eq 0) "Repeat Herdr app sync was not stable"
+
     $wrapperRoot = Join-Path $work "wrapper"
     $mockDir = Join-Path $wrapperRoot "windows"
     New-Item -ItemType Directory -Path $mockDir -Force | Out-Null
@@ -83,21 +111,30 @@ Add-Content -LiteralPath $env:PRV_SYNC_FIXTURE_LOG -Value ("zed|" + $Source)
 param([string] $SourceDir)
 Add-Content -LiteralPath $env:PRV_SYNC_FIXTURE_LOG -Value ("pi|" + $SourceDir)
 '@
+    Set-Content -LiteralPath (Join-Path $mockDir "sync-herdr-app.ps1") -NoNewline -Value @'
+param([string] $SourceDir)
+Add-Content -LiteralPath $env:PRV_SYNC_FIXTURE_LOG -Value ("herdr-app|" + $SourceDir)
+'@
     $wrapper = Join-Path $wrapperRoot "sync-win.ps1"
     $expectedZed = "zed|" + (Join-Path $wrapperRoot "zed/.config/zed/settings.json")
     $expectedPi = "pi|" + (Join-Path $wrapperRoot "pi/.pi/agent")
+    $expectedHerdr = "herdr-app|" + (Join-Path $wrapperRoot "herdr-app-mods/.config/herdr-app")
 
     Remove-Item -LiteralPath $log -ErrorAction SilentlyContinue
     & $wrapper -SourceRoot $wrapperRoot
-    Assert-Log ([IO.File]::ReadAllLines($log)) @($expectedZed, $expectedPi)
+    Assert-Log ([IO.File]::ReadAllLines($log)) @($expectedZed, $expectedPi, $expectedHerdr)
 
     Remove-Item -LiteralPath $log
     & $wrapper -SourceRoot $wrapperRoot -SkipPi
-    Assert-Log ([IO.File]::ReadAllLines($log)) @($expectedZed)
+    Assert-Log ([IO.File]::ReadAllLines($log)) @($expectedZed, $expectedHerdr)
 
     Remove-Item -LiteralPath $log
     & $wrapper -SourceRoot $wrapperRoot -SkipZed
-    Assert-Log ([IO.File]::ReadAllLines($log)) @($expectedPi)
+    Assert-Log ([IO.File]::ReadAllLines($log)) @($expectedPi, $expectedHerdr)
+
+    Remove-Item -LiteralPath $log
+    & $wrapper -SourceRoot $wrapperRoot -SkipHerdrApp
+    Assert-Log ([IO.File]::ReadAllLines($log)) @($expectedZed, $expectedPi)
 
     Write-Output "Windows sync fixtures passed"
 }

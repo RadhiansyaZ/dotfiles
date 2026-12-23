@@ -121,6 +121,16 @@
   changed_when: "'LINK:' in (stow_result.stdout + stow_result.stderr)"
   tags: [stow]
 
+- name: Add shared Herdr app mod shortcuts
+  when: "'herdr-app-mods' in effective_stow_packages"
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - "{{ dotfiles_dir }}/scripts/merge-herdr-app-keys.py"
+  register: herdr_app_keys
+  changed_when: "'CHANGED' in herdr_app_keys.stdout"
+  tags: [stow]
+
 - name: Deploy ssh config natively on WSL
   # WSL only: install ~/.ssh/config as a real 0600 file sourced from the repo, replacing any
   # prior /mnt/c symlink. Keeps WSL and native-Windows SSH configs independent. "if any":

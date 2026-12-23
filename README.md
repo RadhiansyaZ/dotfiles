@@ -107,12 +107,12 @@ managed tool upgrades.
   Get-Command starship, fzf, zoxide, git, nvim, eza, bat, psmux, glowm, herdr
   ```
 - After setup, run `psmux`, then press `C-a` followed by `I` to install its configured plugins.
-- `sync-win.ps1` refreshes the Windows-local copies of Pi and Zed settings. When the WSL
+- `sync-win.ps1` refreshes the Windows-local copies of Pi and Zed settings, plus shared Herdr app mods. When the WSL
   repository is canonical, invoke it from PowerShell through its `\\wsl$` path:
   ```powershell
   & "\\wsl$\Debian\home\<user>\dotfiles\sync-win.ps1"
   ```
-  Use `-SkipPi` or `-SkipZed` to synchronize only one application.
+  Use `-SkipPi`, `-SkipZed`, and `-SkipHerdrApp` to leave out individual applications.
 - To reach Debian WSL terminals from Herdr on Android, follow the [Herdr Android setup guide](docs/herdr-android-windows-wsl.md).
 - To refresh the tracked Herdr app guide after updating and launching the Windows app, run from WSL:
   ```sh
@@ -191,7 +191,7 @@ run `/reload` after changing the configuration.
 | `setup.sh` | macOS/Linux/WSL bootstrap |
 | `setup.ps1` | Windows wrapper: WSL stage then native Windows stage |
 | `setup-wsl.ps1`, `setup-windows.ps1` | Individual Windows setup stages |
-| `sync-win.ps1` | Copies canonical Pi and Zed settings to Windows |
+| `sync-win.ps1` | Copies canonical Pi and Zed settings and shared Herdr app mods to Windows |
 | `windows/` | PowerShell profile, package manifest, and Windows sync scripts |
 | `agents/` | Global agent guidance, agent-skill Stow package, and tracked lockfile |
 | `CHECKPOINT.md` | Current setup-refactor notes and constraints |

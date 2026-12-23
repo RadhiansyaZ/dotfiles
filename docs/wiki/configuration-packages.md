@@ -17,13 +17,13 @@ source_files:
   - docs/package_management/ideas.md
   - docs/stow-packages.md
   - pi/.pi/agent/extensions/pi-lens.json
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-23
 ---
 # Configuration packages
 
 Selected configuration directories are repository-managed Stow packages on macOS and Linux, including WSL. They include shell, Git, terminal, editor, agent, and application configuration such as [zsh](../../zsh/.zshrc), [tmux](../../tmux/.config/tmux/tmux.conf), [psmux](../../psmux/.psmux.conf), [Herdr](../../herdr/.config/herdr/config.toml), [Neovim](../../nvim/.config/nvim/init.lua), [Starship](../../starship/.config/starship.toml), [WezTerm](../../wezterm/.config/wezterm/wezterm.lua), [Zed](../../zed/.config/zed/settings.json), and [Claude Code](../../claude/.claude/settings.json).
 
-Unix Stow delivers Starship to `~/.config/starship.toml`, Herdr to `~/.config/herdr/config.toml`, and WezTerm to `~/.config/wezterm/wezterm.lua`. psmux is native-Windows-only: its configuration is linked by Windows setup and is not deployed in WSL.
+Unix Stow delivers Starship to `~/.config/starship.toml`, Herdr to `~/.config/herdr/config.toml`, and WezTerm to `~/.config/wezterm/wezterm.lua`. [Shared Herdr app mods](synchronization.md#shared-herdr-app-mods) go to `~/.config/herdr-app/mods`. psmux is native-Windows-only: its configuration is linked by Windows setup and is not deployed in WSL.
 
 The tracked Zed settings hold shared preferences only. Connection definitions and project history are application-local state and are excluded from canonical settings; see [synchronization](synchronization.md). Claude hook commands and the Zsh `obsidian` alias use quoted `$HOME`-relative paths. These references do not install the local hooks or application binary.
 
