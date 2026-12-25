@@ -10,6 +10,6 @@ A fresh reader shows where an artifact is thinner than it looks. The session tha
 | Artifact | Ask | The check fails if |
 |---|---|---|
 | RFC | What problem is being solved? What must any solution satisfy? | It restates a solution as the problem, or cannot list the constraints |
-| Design Doc | How does each interface behave, including on failure? Which RFC constraint does each decision serve? What would you have to guess to build step S1? | It cannot trace decisions to constraints, or invents behaviour the text left vague |
+| Design Doc | How does each interface behave, including on failure? Which RFC constraint does each decision serve? What changes state, and is any of it missing from State Machines? What happens on an event that is not allowed? Where do the diagrams disagree with the text or with each other? What would you have to guess to build step S1? | It cannot trace decisions to constraints, or invents behaviour the text left vague |
 
 Record `--sanity passed` only when this was done and the problems were fixed. The engineer can choose to skip it. Then record `--sanity skipped`.

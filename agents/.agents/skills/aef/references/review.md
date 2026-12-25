@@ -8,7 +8,8 @@ Use a fresh subagent or session that did not write the code. Give it `DESIGN.md`
 |---|---|
 | `undesigned:` | In the diff, named nowhere in the Design Doc |
 | `drift:` | Implements a named interface, but the signature, guarantee, or error behaviour differs |
-| `uncovered:` | A named interface or behaviour with no matching code |
+| `uncovered:` | A named interface, behaviour, field, or diagram branch with no matching code |
+| `implicit-state:` | State that no diagram shows, such as a combination of flags, or a state change that does not go through the one place for it |
 | `undoc:` | Public surface with no docstring |
 | `weak-check:` | An acceptance check that would still pass if the interface were broken |
 

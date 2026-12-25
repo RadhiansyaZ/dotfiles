@@ -7,16 +7,23 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from states import check_machine, state_fields
+
 TEMPLATES = Path(__file__).resolve().parent.parent / "templates"
 STEP_COLUMNS = ["Step", "Work", "Covers", "Depends on"]
 CHECK_COLUMNS = ["Check", "Step", "Covers", "Command"]
 BOUNDARY_COLUMNS = ["Path", "Reason"]
 TRADEOFF_COLUMNS = ["Option", "Rejected because"]
+COMPONENT_COLUMNS = ["Component", "Owns", "Does not own"]
 DISCOVERY_COLUMNS = ["Need", "Existing thing to build on"]
 NOTE_COLUMNS = ["Comment", "Resolution"]
 # A fence can start on a list item line. Text such as ```a``` on one line is not a fence.
 FENCE = r"(?:[ \t]*(?:[-*+]|\d+[.)])[ \t]+)?[ \t]*(?P<fence>`{3,}(?=[^`\n]*$)|~{3,})"
 BUILD, CHECKS, BOUNDARY = "Build Order", "Acceptance Checks", "Change Boundary"
+ARCHITECTURE, MODEL, MACHINES, FLOW = "System Architecture", "Data Model", "State Machines", "Data Flow"
+STATE_DIAGRAMS = ("stateDiagram-v2", "stateDiagram")
+NO_DIAGRAM = r"None: *\S"
+DIAGRAMS = {ARCHITECTURE: ("flowchart", "graph"), MODEL: ("erDiagram", "classDiagram"), FLOW: ("sequenceDiagram",)}
 
 
 @dataclass
@@ -38,6 +45,23 @@ def lines_outside_fences(text: str) -> list[tuple[int, str]]:
         elif fence and re.fullmatch(rf"{re.escape(fence)}{fence[0]}*", line.strip()):
             fence = ""
         offset += len(line)
+    return found
+
+
+def diagrams(text: str, kinds: tuple[str, ...]) -> list[str]:
+    """Source of each Mermaid diagram of these kinds that has content, without its comments."""
+    found, fence, source = [], "", []
+    for line in text.split("\n"):
+        opening = None if fence else re.match(FENCE, line)
+        if opening:
+            fence, info, source = opening["fence"], line[opening.end():].split(), []
+        elif fence and re.fullmatch(rf"{re.escape(fence)}{fence[0]}*", line.strip()):
+            fence = ""
+            diagram = re.sub(r"\A---\n.*?\n---(\n|\Z)", "", "\n".join(source), flags=re.S).split("\n")
+            if info[:1] == ["mermaid"] and len(diagram) > 1 and re.match(r"[\w-]*", diagram[0])[0] in kinds:
+                found.append("\n".join(diagram))
+        elif fence and line.strip() and not line.strip().startswith("%%"):
+            source.append(line.strip())
     return found
 
 
@@ -165,9 +189,47 @@ def read_design(body: str) -> tuple[Design, list[str]]:
     # Text above the first interface applies to all of them, so it is part of each one.
     shared = interfaces_text[:headings[0].start] if headings else ""
     interfaces = {t: shared + interfaces_text[b.start:b.end] for t, b in zip(titles, headings)}
+    drawn = {section: diagrams(text.get(section, ""), kinds) for section, kinds in DIAGRAMS.items()}
+    shown = [set(re.findall(r"\bI\d+\b", source)) for source in drawn[FLOW]]
+    for section, kinds in DIAGRAMS.items():
+        reason = section != ARCHITECTURE and re.match(NO_DIAGRAM, text.get(section, ""))
+        if drawn[section] or reason and not (section == FLOW and interfaces):
+            continue
+        other = {MODEL: ", or 'None: ' and the reason", FLOW: ", or 'None: ' and the reason when there are no interfaces"}
+        problems.append(f"{section}: needs a Mermaid diagram of type {' or '.join(kinds)}{other.get(section, '')}")
+    if drawn[FLOW]:
+        for name in [i for i in interfaces if not any(i in ids for ids in shown)]:
+            problems.append(f"{FLOW}: no sequence diagram shows {name}. Put the ID in the label of its message")
+        for name in sorted(set().union(*shown) - set(interfaces)):
+            problems.append(f"{FLOW}: a sequence diagram shows unknown interface {name}")
     unique("Interfaces", titles, r"I\d+")
     if not titles and interfaces_text.rstrip(".").lower() != "none":
         problems.append("Interfaces: needs a heading such as '### I1: Name' per interface, or 'None'")
+
+    machines_text = text.get(MACHINES, "")
+    machine_blocks = blocks(machines_text, 3)
+    machine_ids = [re.split(r"[:\s]", b.title)[0] for b in machine_blocks]
+    unique(MACHINES, machine_ids, r"M\d+")
+    if not machine_blocks and not re.match(NO_DIAGRAM, machines_text):
+        problems.append(f"{MACHINES}: needs a heading such as '### M1: ORDER.status' per state machine, or 'None: ' and the reason")
+    machines = {}
+    for name, block in zip(machine_ids, machine_blocks):
+        content = machines_text[block.text_start:block.end].strip()
+        found = diagrams(content, STATE_DIAGRAMS)
+        if found:
+            machines[name] = machines_text[block.start:block.end]
+        elif not re.match(NO_DIAGRAM, content):
+            problems.append(f"{MACHINES}: {name} needs a Mermaid diagram of type stateDiagram-v2, or 'None: ' and the reason")
+        problems += [f"{MACHINES}: {name} {problem}" for source in found for problem in check_machine(source)]
+    for name in dict.fromkeys(f for source in drawn[MODEL] for f in state_fields(source)):
+        if not any(re.search(rf"(?<![\w.]){re.escape(name)}(?![\w.])", b.title) for b in machine_blocks):
+            problems.append(f"{MACHINES}: {name} in the data model looks like a state. Add a heading such as "
+                            f"'### M1: {name}' with its state diagram, or with 'None: ' and the reason")
+    for title, content in sections(body):
+        outside = content[:machine_blocks[0].start] if title == MACHINES and machine_blocks else content
+        if diagrams(outside, STATE_DIAGRAMS):
+            problems.append(f"{title}: a state diagram belongs under a heading such as '### M1: Name' in {MACHINES}")
+    contracts = {**interfaces, **machines}
 
     for path, _ in table("Change Boundary", BOUNDARY_COLUMNS):
         design.boundary.append(code(path) or "")
@@ -177,9 +239,11 @@ def read_design(body: str) -> tuple[Design, list[str]]:
                             "with only '*', '**', and '?' as wildcards. Use '**' for the whole repository")
     table("Tradeoffs Considered and Rejected", TRADEOFF_COLUMNS)
     table("Discovery Record", DISCOVERY_COLUMNS)
+    table("Components and Responsibilities", COMPONENT_COLUMNS)
 
     for step, work, covers, depends in table("Build Order", STEP_COLUMNS):
-        content = " ".join([work, *names(covers), *(interfaces.get(i, "") for i in names(covers))])
+        content = " ".join([work, *names(covers), *(contracts.get(i, "") for i in names(covers)), *drawn[MODEL],
+                            *(source for source, ids in zip(drawn[FLOW], shown) if ids & set(names(covers)))])
         design.steps.append({"id": step, "work": work, "covers": names(covers), "depends": names(depends),
                              "fingerprint": hashlib.sha256(" ".join(content.split()).encode()).hexdigest()[:8]})
     step_ids = [s["id"] for s in design.steps]
@@ -200,14 +264,17 @@ def read_design(body: str) -> tuple[Design, list[str]]:
     for section, items in (("Build Order", design.steps), ("Acceptance Checks", design.checks)):
         for item in items:
             for name in item["covers"]:
-                if name not in interfaces:
-                    problems.append(f"{section}: {item['id']} covers unknown interface {name}")
+                if name not in contracts:
+                    problems.append(f"{section}: {item['id']} covers unknown interface or state machine {name}")
     for step in step_ids:
         if not any(c["step"] == step for c in design.checks):
             problems.append(f"Build Order: {step} has no Acceptance Check of its own")
-    for name in interfaces:
+    for name in contracts:
         if not any(name in c["covers"] for c in design.checks):
-            problems.append(f"Interfaces: {name} has no Acceptance Check")
+            problems.append(f"{MACHINES if name in machines else 'Interfaces'}: {name} has no Acceptance Check")
+    for name in machines:
+        if not any(name in s["covers"] for s in design.steps):
+            problems.append(f"{MACHINES}: no build step covers {name}")
     return design, problems
 
 

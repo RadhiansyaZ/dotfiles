@@ -4,13 +4,15 @@ For anyone implementing an approved Design Doc, attended or unattended.
 
 ## Order of work
 
-1. Read `DESIGN.md` and `RFC.md` for the ticket in full before you change code.
+1. Read `DESIGN.md` and `RFC.md` for the ticket in full before you change code. The diagrams are part of the contract, like the text.
 2. Work on one build step at a time, in order. Run its acceptance checks before you commit.
 3. Put the step's exact `Aef-Step:` line in the message of its last commit. Add it only when the step is complete.
 
 ## Limits
 
 - Build everything the Design Doc names. Leave out what it does not name.
+- Implement each state machine of the Design Doc in one place, such as one transition table or function. Every change of that state goes through it, and it refuses changes that the diagram does not show.
+- Do not add a state, a transition, or a flag that works as a state when no diagram has it. If the work needs one, stop and report it.
 - Change only files inside the Change Boundary. If another file must change, stop and report it.
 - Do not change, weaken, or skip an acceptance check or an existing test to make it pass.
 - Never edit files in the ticket's `artifacts/` folder, and never run commands that approve or change an artifact.
@@ -43,4 +45,4 @@ Each public function, class, or endpoint has a docstring in the project's style:
 
 Name the interface or step ID, what you chose, and when to revisit it.
 
-**An interface cannot be built as written, or a guess would be hard to undo.** Stop. Print a line that starts with `AEF BLOCKED:` and states the contract and the reason.
+**An interface cannot be built as written, a diagram and the text disagree, or a guess would be hard to undo.** Stop. Print a line that starts with `AEF BLOCKED:` and states the contract and the reason.

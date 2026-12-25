@@ -4,9 +4,26 @@
 
 Two scripts.
 
+```mermaid
+flowchart LR
+    user[User] -->|I1 NAME| greet[src/greet.sh]
+    user -->|I2 NAME| bye[src/bye.sh]
+```
+
 ## Components and Responsibilities
 
-`src/greet.sh` owns the greeting. `src/bye.sh` owns the farewell.
+| Component | Owns | Does not own |
+|---|---|---|
+| `src/greet.sh` | The greeting | The farewell |
+| `src/bye.sh` | The farewell | The greeting |
+
+## Data Model
+
+None: the scripts pass one string.
+
+## State Machines
+
+None: the scripts keep no state.
 
 ## Interfaces
 
@@ -30,7 +47,19 @@ None
 
 ## Data Flow
 
-None
+```mermaid
+sequenceDiagram
+    actor User
+    User->>greet.sh: I1 NAME
+    greet.sh-->>User: Hello, NAME
+```
+
+```mermaid
+sequenceDiagram
+    actor User
+    User->>bye.sh: I2 NAME
+    bye.sh-->>User: Bye, NAME
+```
 
 ## Tradeoffs Considered and Rejected
 

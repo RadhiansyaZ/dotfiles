@@ -133,7 +133,7 @@ The first matching rule wins.
 
 A step in the Design Doc's Build Order is `done` when the message of a commit reachable from `HEAD` contains its exact line, for example `Aef-Step: TICKET-1 S1 3f9a1c20`. Otherwise it is `pending`.
 
-The last part is a fingerprint of the step's work and of the interfaces it covers. When either changes in a later version, the line no longer matches and the step is pending again.
+The last part is a fingerprint of the step's work, the interfaces and state machines it covers, the sequence diagrams that show those interfaces, and the data model. When any of these changes in a later version, the line no longer matches and the step is pending again.
 
 ### State that is removed
 
@@ -171,7 +171,7 @@ If the engineer asks for something the stage does not allow, the model reports t
 
 ## 5. Design Doc content needed for implementation
 
-An unattended build cannot ask questions, so the Design Doc must hold everything the build needs. The existing sections stay. Three are added, as tables that `aef` can read:
+An unattended build cannot ask questions, so the Design Doc must hold everything the build needs. The existing sections stay. Five are added. `aef` reads three of them as tables:
 
 | New section | Columns | Purpose |
 |---|---|---|
@@ -179,13 +179,50 @@ An unattended build cannot ask questions, so the Design Doc must hold everything
 | Build Order | Step ID, work, interfaces covered, earlier steps it depends on | One reviewable commit or group of commits per step |
 | Acceptance Checks | Check ID, step ID or `all`, interfaces covered, command | A command that exits with 0 when the contract holds. `all` runs with every step. |
 
+The others are Data Model and State Machines. Structure and flow are inline Mermaid diagrams, because prose hides missing links:
+
+| Section | Diagram | Rule |
+|---|---|---|
+| System Architecture | `flowchart` | Required |
+| Data Model | `erDiagram` or `classDiagram` | Required, or `None: ` and the reason |
+| Data Flow | `sequenceDiagram` | Every interface ID appears in a diagram, and every ID in a diagram exists. `None: ` and the reason only without interfaces |
+| State Machines | `stateDiagram-v2` | One heading with an ID such as `M1` per machine, or `None: ` and the reason |
+
+Diagrams are part of the contract, so changing one can make a committed build step pending again:
+
+```mermaid
+flowchart LR
+    row[Build Order row] --> print[Step fingerprint]
+    interface[Interface text] -->|by interface ID| print
+    flow[Sequence diagrams] -->|by interface ID| print
+    machine[State machines] -->|by state machine ID| print
+    model[Data Model diagrams] -->|every step| print
+    print -->|differs from the commit line| pending[Step is pending again]
+```
+
+`lint` checks the diagram type and the interface IDs. It does not check Mermaid syntax, because that needs a browser-based renderer.
+
+### No implicit state machines
+
+A design must draw every state machine or state why there is none. `lint` enforces the parts that a script can decide:
+
+- A data model field named status, state, stage, or phase needs its own heading, with a diagram or with `None: ` and the reason.
+- A machine has a start, and every state can be reached and left. A final state has an arrow to `[*]`.
+- Every arrow names its event, and one event leads from a state to one other state.
+- A build step and an Acceptance Check cover each machine.
+
+A script cannot find state that is spread over flags, dates, or calculated values. The plan guide lists signs to look for, and the sanity check and design review ask about them. The build rules require one place in the code for all changes of a state.
+
 `lint` rejects a Design Doc when:
 
+- a required diagram is missing, has another type, or has no content
+- an interface is in no sequence diagram, or a sequence diagram names an unknown interface
 - a required section is missing, empty, or out of order
 - Open Questions contains anything other than `None`
 - an entry in Interfaces has no ID such as `I1`, or no Acceptance Check
+- a state machine breaks a rule listed above
 - a build step has no Acceptance Check, or depends on an unknown step
-- Tradeoffs Considered and Rejected or Discovery Record has no row
+- Components and Responsibilities, Tradeoffs Considered and Rejected, or Discovery Record has no row
 - a table row has a missing cell or an extra one, or is separated from its table
 - a command or path is not a single code span or plain text, or a path is not relative to the repository root
 - a Revision Notes comment has no resolution

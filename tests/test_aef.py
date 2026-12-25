@@ -31,6 +31,7 @@ INPUTS = {
 sys.path.insert(0, str(SCRIPTS))
 import build  # noqa: E402
 import document  # noqa: E402
+import states  # noqa: E402
 
 
 class AefTests(unittest.TestCase):
@@ -417,10 +418,10 @@ class AefTests(unittest.TestCase):
 
     def test_each_lint_rule(self):
         cases = [
-            ("## Data Flow\n\nNone\n", "", "Data Flow: section is missing"),
-            ("## Data Flow\n\nNone\n", "## Data Flow\n", "Data Flow: section is empty"),
-            ("## Data Flow\n\nNone\n", "## Data Flow\n\n<!-- later -->\n", "Data Flow: section is empty"),
-            ("## Data Flow\n", "## Data Flow\n\nx\n\n## Data Flow\n", "Data Flow: section appears more than once"),
+            ("## Deployment Considerations\n\nNone\n", "", "Deployment Considerations: section is missing"),
+            ("## Deployment Considerations\n\nNone\n", "## Deployment Considerations\n", "Deployment Considerations: section is empty"),
+            ("## Deployment Considerations\n\nNone\n", "## Deployment Considerations\n\n<!-- later -->\n", "Deployment Considerations: section is empty"),
+            ("## Deployment Considerations\n", "## Deployment Considerations\n\nx\n\n## Deployment Considerations\n", "Deployment Considerations: section appears more than once"),
             ("## Dependencies\n\nNone\n", "", "Dependencies: section is missing"),
             ("## Open Questions\n\nNone", "## Open Questions\n\nWhich port?", "Open Questions: answer every question"),
             ("### I2: Farewell", "### Farewell", "'Farewell' is not a valid ID"),
@@ -429,7 +430,7 @@ class AefTests(unittest.TestCase):
             ("| C2 | S2 | I2 |", "| C2 | S1 | I2 |", "Build Order: S2 has no Acceptance Check of its own"),
             ("| C2 | S2 | I2 |", "| C2 | S9 | I2 |", "C2 names unknown step S9"),
             ("| C2 | S2 | I2 |", "| C1 | S2 | I2 |", "Acceptance Checks: C1 is used more than once"),
-            ("| C2 | S2 | I2 |", "| C2 | S2 | I7 |", "C2 covers unknown interface I7"),
+            ("| C2 | S2 | I2 |", "| C2 | S2 | I7 |", "C2 covers unknown interface or state machine I7"),
             ("script | I2 | S1 |", "script | I2 | S2 |", "S2 depends on S2, which is not an earlier step"),
             ("script | I2 | S1 |", "script | I2 | |", "Build Order: row 'S2' has an empty cell"),
             ("| Python script | A shell script is enough |\n", "", "Tradeoffs Considered and Rejected: needs a table"),
@@ -452,6 +453,17 @@ class AefTests(unittest.TestCase):
             ("| C3 | all | - | `test -d src` |", "\nC3 | all | - | `false`", "is not part of the table"),
             ("| `src/**` | Scripts |\n", "", "Change Boundary: needs a table"),
             ("| Print text | `printf` in the shell |\n", "", "Discovery Record: needs a table"),
+            ("| `src/greet.sh` | The greeting | The farewell |\n| `src/bye.sh` | The farewell | The greeting |\n", "",
+             "Components and Responsibilities: needs a table"),
+            ("flowchart LR", "sequenceDiagram", "System Architecture: needs a Mermaid diagram of type flowchart or graph"),
+            ("```mermaid\nflowchart", "```\nflowchart", "System Architecture: needs a Mermaid diagram"),
+            ("    user[User] -->|I1 NAME| greet[src/greet.sh]\n    user -->|I2 NAME| bye[src/bye.sh]\n", "    %% later\n",
+             "System Architecture: needs a Mermaid diagram"),
+            ("Two scripts.\n\n```mermaid", "None: two scripts.\n\n```text", "System Architecture: needs a Mermaid diagram"),
+            ("None: the scripts pass one string.", "None", "Data Model: needs a Mermaid diagram of type erDiagram or classDiagram"),
+            ("None: the scripts pass one string.", "One string.", "Data Model: needs a Mermaid diagram"),
+            ("    User->>bye.sh: I2 NAME", "    %% I2\n    User->>bye.sh: NAME", "Data Flow: no sequence diagram shows I2"),
+            ("    User->>bye.sh: I2 NAME", "    User->>bye.sh: I2 or I22", "a sequence diagram shows unknown interface I22"),
         ]
         for old, new, expected in cases:
             with self.subTest(expected):
@@ -465,12 +477,119 @@ class AefTests(unittest.TestCase):
 
     def test_other_tables_and_unusual_fences_are_accepted(self):
         cases = [("| Python script | A shell script is enough |\n", "| Python script | A shell script is enough |\n\n| Option | Startup |\n|---|---|\n| Python | 30 ms |\n"),
-                 ("## Data Flow\n\nNone", "## Data Flow\n\n- ```sh\n  # comment\n  ```\n"),
-                 ("## Data Flow\n\nNone", "## Data Flow\n\n```a``` is inline"),
-                 ("## Data Flow\n\nNone", "## Data Flow\n\n1. Step\n\n    ~~~\n# comment\n    ~~~\n")]
+                 ("## Deployment Considerations\n\nNone", "## Deployment Considerations\n\n- ```sh\n  # comment\n  ```\n"),
+                 ("## Deployment Considerations\n\nNone", "## Deployment Considerations\n\n```a``` is inline"),
+                 ("## Deployment Considerations\n\nNone", "## Deployment Considerations\n\n1. Step\n\n    ~~~\n# comment\n    ~~~\n")]
         for old, new in cases:
             with self.subTest(new):
                 self.assertEqual(self.lint_design(old, new), [])
+
+    def test_data_flow_needs_a_diagram_when_there_are_interfaces(self):
+        text = (FIXTURES / "design.md").read_text(encoding="utf-8")
+        start, end = text.index("## Data Flow"), text.index("## Tradeoffs")
+        text = text[:start] + "## Data Flow\n\nNone: one call.\n\n" + text[end:]
+        self.assertEqual([p.split(",")[0] for p in document.lint("design", text)],
+                         ["Data Flow: needs a Mermaid diagram of type sequenceDiagram"])
+        start, end = text.index("### I1"), text.index("## Dependencies")
+        text = (text[:start] + "None\n\n" + text[end:]).replace("| I1 |", "| - |").replace("| I2 |", "| - |")
+        self.assertEqual(document.lint("design", text), [])
+
+    def test_diagram_forms(self):
+        for text, count in (("```mermaid\nerDiagram\n  A ||--o{ B : has\n```", 1),
+                            ("- ```mermaid\n  flowchart LR\n  a --> b\n  ```", 1),
+                            ("~~~mermaid\n---\ntitle: X\n---\n%%{init: {}}%%\n\nerDiagram\nA {\n}\n~~~", 1),
+                            ("```mermaid\nerDiagram\nA\n```\n\n```mermaid\nflowchart LR;\na\n```", 2),
+                            ("```mermaid\nerDiagram\n```", 0), ("```mermaid\n```", 0),
+                            ("```mermaid\nerDiagramX\na\n```", 0), ("```mermaid\nerDiagram\nA", 0), ("erDiagram\nA", 0)):
+            with self.subTest(text):
+                self.assertEqual(len(document.diagrams(text, ("erDiagram", "flowchart"))), count)
+
+    def test_changed_diagrams_make_steps_pending(self):
+        text = (FIXTURES / "design.md").read_text(encoding="utf-8")
+
+        def changed(old, new):
+            self.assertIn(old, text)
+            before, after = (document.read_design(t)[0].steps for t in (text, text.replace(old, new)))
+            return [a["id"] for a, b in zip(before, after) if a["fingerprint"] != b["fingerprint"]]
+
+        self.assertEqual(changed("bye.sh-->>User: Bye, NAME", "bye.sh-->>User: Bye"), ["S2"])
+        self.assertEqual(changed("None: the scripts pass one string.", "```mermaid\nerDiagram\n  A {\n    int id\n  }\n```"), ["S1", "S2"])
+        self.assertEqual(changed("    user[User]", "    %% note\n    user[User]"), [])
+
+    MACHINE = ("### M1: JOB.status\n\n```mermaid\nstateDiagram-v2\n    [*] --> queued\n    queued --> done: finished\n    done --> [*]\n```\n\n"
+               "Other events raise an error.")
+
+    def with_machine(self, machine=MACHINE, field="string status", covers="I1, M1"):
+        text = (FIXTURES / "design.md").read_text(encoding="utf-8")
+        model = f"```mermaid\nerDiagram\n  JOB {{\n    int id PK\n    {field} \"queued, done\"\n  }}\n```"
+        for old, new in (("None: the scripts pass one string.", model), ("None: the scripts keep no state.", machine),
+                         ("script | I1 |", f"script | {covers} |"), ("| C1 | S1 | I1 |", f"| C1 | S1 | {covers} |")):
+            self.assertIn(old, text)
+            text = text.replace(old, new)
+        return text
+
+    def test_state_machine_sections(self):
+        none = "None: nothing changes state."
+        self.assertEqual(document.lint("design", self.with_machine()), [])
+        self.assertEqual(document.lint("design", self.with_machine(none, "string name", "I1")), [])
+        self.assertEqual(document.lint("design", self.with_machine("### M1: JOB.status\n\nNone: a copy of a value from the vendor.", covers="I1")), [])
+        for text, expected in (
+            (self.with_machine(none, covers="I1"), "JOB.status in the data model looks like a state"),
+            (self.with_machine(field="string run_state"), "JOB.run_state in the data model looks like a state"),
+            *((self.with_machine(self.MACHINE.replace("JOB.status", other)), "JOB.status in the data model looks like a state")
+              for other in ("BIG_JOB.status", "JOB.status_old")),
+            (self.with_machine("Nothing.", "string name", "I1"), "State Machines: needs a heading"),
+            (self.with_machine("None", "string name", "I1"), "State Machines: needs a heading"),
+            (self.with_machine("### M1: JOB.status\n\nQueued, then done.", covers="I1"), "M1 needs a Mermaid diagram of type stateDiagram-v2"),
+            (self.with_machine(self.MACHINE.replace("### M1", "### Job")), "'Job' is not a valid ID"),
+            (self.with_machine(self.MACHINE.replace("### M1: JOB.status\n\n", "")), "a state diagram belongs under a heading"),
+            (self.with_machine(none + "\n\n" + self.MACHINE.split("\n\n")[1], "string name", "I1"), "a state diagram belongs under a heading"),
+            (self.with_machine().replace("Two scripts.", self.MACHINE.split("\n\n")[1]), "System Architecture: a state diagram belongs"),
+            (self.with_machine(covers="I1"), "State Machines: M1 has no Acceptance Check"),
+            (self.with_machine(covers="I1"), "State Machines: no build step covers M1"),
+            (self.with_machine(self.MACHINE.replace(": finished", "")), "State Machines: M1 'queued --> done' names no event"),
+        ):
+            with self.subTest(expected):
+                problems = document.lint("design", text)
+                self.assertTrue(any(expected in p for p in problems), problems)
+
+    def test_changed_state_machine_makes_its_step_pending(self):
+        old, new = (document.read_design(t)[0].steps for t in (self.with_machine(), self.with_machine().replace("finished", "file written")))
+        self.assertEqual([a["fingerprint"] == b["fingerprint"] for a, b in zip(old, new)], [False, True])
+
+    def test_state_fields_in_the_data_model(self):
+        for source, expected in (
+            ('erDiagram\nA ||--o{ B : "has status"\nA {\nstring status PK "x state"\nstring estate\nint status_code\n}\n"C D"\nB[Label] {\nphase Phase\n}', ["A.status", "B.Phase"]),
+            ("classDiagram\nclass Order {\n<<entity>>\n+String orderStatus\n-stage: Stage\n+state() State\n}\nOrder --> Item : status\nItem : +String state\nclass Box~T~ {\nT phase\n}",
+             ["Order.orderStatus", "Order.stage", "Item.state", "Box.phase"]),
+        ):
+            self.assertEqual(states.state_fields(source), expected)
+
+    def test_state_machine_rules(self):
+        good = ["[*] --> a", "a --> b: go", "b --> [*]"]
+        composite = ["[*] --> a", "a --> Busy: go", "state Busy {", "[*] --> x", "x --> y: next", "y --> x: back", "}", "Busy --> a: stop"]
+        for lines, expected in (
+            (good, None), (composite, None),
+            ([*good, "direction LR", "classDef red fill:#f00", "note right of a : x --> y", "note left of b", "p --> q", "end note", "a : text"], None),
+            (["[*] --> a", "a --> x: go", "state Busy {", "[*] --> x", "x --> y: next", "}", "Busy --> a: stop"], None),
+            (["[*] --> a", 'state "Long name" as b', "a:::red --> b : go", "b --> a: back"], None),
+            (["[*] --> f", "state f <<fork>>", "f --> a", "f --> b", "a --> [*]", "b --> [*]"], None),
+            (["[*] --> a", "state c <<choice>>", "a --> c: paid", "c --> b: full amount", "c --> a: part", "b --> [*]"], None),
+            (["[*] --> a", "a --> Busy: go", "state Busy {", "[*] --> x", "x --> [*]", "}"], "state Busy has no way out"),
+            (["[*] --> a", "a --> Busy: go", "state Busy {", "x --> [*]", "}", "Busy --> a: stop"], "state x cannot be reached"),
+            (["a --> b: go", "b --> [*]"], "has no start"),
+            (["state X {", "[*] --> a", "a --> [*]", "}", "X --> [*]"], "has no start"),
+            ([*good, "a --> c", "c --> [*]"], "'a --> c' names no event"),
+            ([*good, "c --> b: go"], "state c cannot be reached"),
+            ([*good, 'state "Lost" as lost'], "state lost cannot be reached"),
+            (["[*] --> a", "a --> b: go", "b --> b: again"], "state b has no way out"),
+            ([*good, "a --> c: go", "c --> [*]"], "'go' leads from a to both b and c"),
+            ([*good, "a b --> c: go"], "cannot read 'a b --> c: go'"),
+        ):
+            with self.subTest(lines):
+                problems = states.check_machine("\n".join(["stateDiagram-v2", *lines]))
+                self.assertEqual(len(problems), 0 if expected is None else 1, problems)
+                self.assertIn(expected or "", "".join(problems))
 
     def test_comments_inside_code_are_kept(self):
         text = (FIXTURES / "design.md").read_text(encoding="utf-8")
@@ -488,8 +607,8 @@ class AefTests(unittest.TestCase):
         self.assertTrue(all(a != b for a, b in zip(*prints)))
 
     def test_headings_and_tables_in_code_fences_are_text(self):
-        fenced = "## Data Flow\n\n````sh\n```\n## Data Flow\n### I9\n````\n"
-        self.assertEqual(self.lint_design("## Data Flow\n\nNone\n", fenced), [])
+        fenced = "## Deployment Considerations\n\n````sh\n```\n## Deployment Considerations\n### I9\n````\n"
+        self.assertEqual(self.lint_design("## Deployment Considerations\n\nNone\n", fenced), [])
         body = "# T\n\n## Addenda\n\n```\n## not a section\n```\n\n## Last\n\nend\n"
         result = document.append_to_section(body, "Addenda", "new")
         self.assertLess(result.index("not a section"), result.index("new"))
