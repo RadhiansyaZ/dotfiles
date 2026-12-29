@@ -156,3 +156,5 @@ flowchart TD
 | Definition of "implementation" (G3) | Add a real IMPL artifact and lifecycle, or drop `IMPL` from naming and have the Verify gate check a diff against a base ref | Open; affects `aef new` and `aef state` |
 | Approver must differ from author (G5) | Enforce in `aef transition`, or leave as guidance | Organisation policy decision, not a script choice |
 | Where scripts live | Upstream organisation skill, or a local fork for trial | Open; local edits to the synced skill can be overwritten |
+
+<!-- Disposable delivery pilot probe. -->
